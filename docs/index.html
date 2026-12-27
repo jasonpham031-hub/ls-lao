@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Flashcard Vấn Đáp Lâm Sàng Lao — BV Phạm Ngọc Thạch</title>
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --surface: #FFFFFF;
+    --surface-soft: #FAF8F3;
+    --ink: #162436;
+    --ink-muted: #526071;
+    --border: #E4DFD3;
+    --navy: #13293D;
+    --teal: #0E7490;
+    --teal-soft: #ECFEFF;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --crimson: #B91C1C;
+    --crimson-soft: #FEF2F2;
+    --emerald: #047857;
+    --emerald-soft: #ECFDF5;
+    --shadow-sm: 0 2px 8px rgba(19, 41, 61, 0.06);
+    --shadow-md: 0 12px 32px rgba(19, 41, 61, 0.09);
+    --radius: 16px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  }
+  .topbar-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0E7490, #22D3EE);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .brand small {
+    display: block;
+    font-size: 11.5px;
+    color: #B6C7D8;
+    font-weight: 400;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-top {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn-top:hover { background: rgba(255,255,255,0.22); }
+  .btn-top.accent {
+    background: #F59E0B;
+    color: #13293D;
+    border-color: #F59E0B;
+  }
+  .btn-top.accent:hover { background: #FBBF24; }
+
+  /* Main Container */
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 18px 16px 48px;
+  }
+
+  /* Stats Strip */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-label {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .stat-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-top: 2px;
+  }
+  .stat-val.emerald { color: var(--emerald); }
+  .stat-val.crimson { color: var(--crimson); }
+  .stat-val.teal { color: var(--teal); }
+
+  /* Deck Selector Pills */
+  .deck-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    scrollbar-width: thin;
+  }
+  .deck-pill {
+    flex: 0 0 auto;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 13px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.15s ease;
+    box-shadow: var(--shadow-sm);
+  }
+  .deck-pill:hover { border-color: var(--teal); }
+  .deck-pill.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .deck-count {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: rgba(19,41,61,0.08);
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+  .deck-pill.active .deck-count {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+  }
+
+  /* Control Panel */
+  .control-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ctrl-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .seg-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .seg-btn:hover { border-color: var(--teal); }
+  .seg-btn.active {
+    background: var(--teal);
+    color: #fff;
+    border-color: var(--teal);
+  }
+  select.ctrl-select {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+  .toggle-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Exam Banner */
+  .exam-banner {
+    display: none;
+    background: linear-gradient(90deg, #7C2D12, #B45309);
+    color: #fff;
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin-bottom: 14px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .exam-banner.show { display: flex; }
+
+  /* Progress & Timer Header */
+  .card-stage-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .session-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .progress-info {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-track {
+    width: 150px;
+    height: 7px;
+    background: #E2DDD0;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--teal);
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+
+  /* Countdown Widget */
+  .timer-widget {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 99px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s;
+  }
+  .timer-widget.warn {
+    border-color: #F59E0B;
+    background: var(--amber-soft);
+  }
+  .timer-widget.danger {
+    border-color: var(--crimson);
+    background: var(--crimson-soft);
+    animation: pulseDanger 0.9s infinite;
+  }
+  @keyframes pulseDanger {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  .timer-digits {
+    font-variant-numeric: tabular-nums;
+    font-size: 17px;
+    font-weight: 800;
+    min-width: 44px;
+    text-align: center;
+    color: var(--teal);
+  }
+  .timer-widget.warn .timer-digits { color: var(--amber); }
+  .timer-widget.danger .timer-digits { color: var(--crimson); }
+  .timer-bar-mini {
+    width: 90px;
+    height: 6px;
+    background: #E5E7EB;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .timer-bar-fill {
+    height: 100%;
+    background: var(--teal);
+    transition: width 0.25s linear, background-color 0.2s;
+  }
+  .timer-widget.warn .timer-bar-fill { background: #F59E0B; }
+  .timer-widget.danger .timer-bar-fill { background: var(--crimson); }
+  .timer-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 5px;
+    border-radius: 6px;
+    color: var(--ink-muted);
+  }
+  .timer-btn:hover { background: rgba(0,0,0,0.06); color: var(--ink); }
+
+  /* 3D Flip Card */
+  .flip-scene {
+    perspective: 1400px;
+    width: 100%;
+  }
+  .flip-card {
+    position: relative;
+    width: 100%;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+  .flip-card.is-flipped {
+    transform: rotateY(180deg);
+  }
+  .card-face {
+    width: 100%;
+    min-height: 410px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+    padding: 24px 28px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-front {
+    position: relative;
+  }
+  .card-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    overflow-y: auto;
+    border-color: #CBD5E1;
+  }
+  /* When flipped, swap positioning so tall answers expand naturally without clipping! */
+  .flip-card.is-flipped .card-front {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .flip-card.is-flipped .card-back {
+    position: relative;
+    inset: auto;
+  }
+
+  .card-top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .meta-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.01em;
+  }
+  .chip-deck { background: #E0F2FE; color: #075985; }
+  .chip-tag { background: #F1F5F9; color: #334155; }
+  .chip-badge { background: var(--crimson-soft); color: var(--crimson); border: 1px solid #FECACA; }
+  .chip-diff-cb { background: var(--emerald-soft); color: var(--emerald); }
+  .chip-diff-tb { background: var(--amber-soft); color: var(--amber); }
+  .chip-diff-cao { background: #FDF2F8; color: #9D174D; }
+  .card-id {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #94A3B8;
+  }
+
+  .question-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px 0 16px;
+  }
+  .q-eyebrow {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.48;
+    margin-bottom: 16px;
+  }
+
+  .timeout-alert {
+    display: none;
+    background: var(--crimson-soft);
+    border: 1px solid #FCA5A5;
+    color: var(--crimson);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .timeout-alert.show { display: block; }
+
+  .hint-box {
+    display: none;
+    background: var(--amber-soft);
+    border-left: 3.5px solid #F59E0B;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #78350F;
+    margin-bottom: 14px;
+  }
+  .hint-box.show { display: block; }
+
+  .scratchpad-wrap {
+    margin-top: 6px;
+  }
+  .scratchpad-toggle {
+    background: none;
+    border: none;
+    color: var(--teal);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 0;
+    margin-bottom: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .scratchpad-input {
+    display: none;
+    width: 100%;
+    min-height: 68px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface-soft);
+    resize: vertical;
+    outline: none;
+  }
+  .scratchpad-input.show { display: block; }
+  .scratchpad-input:focus { border-color: var(--teal); background: #fff; }
+
+  /* Card Footer Actions */
+  .card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .btn-main {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 12px rgba(19,41,61,0.18);
+  }
+  .btn-main:hover { background: #1E3A5F; transform: translateY(-1px); }
+  .btn-ghost {
+    background: var(--surface-soft);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    padding: 10px 15px;
+    border-radius: 11px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* Back Face Styling */
+  .user-recall-echo {
+    display: none;
+    background: #F8FAFC;
+    border: 1px dashed #94A3B8;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+  }
+  .user-recall-echo.show { display: block; }
+  .user-recall-echo strong { color: #475569; font-size: 11.5px; text-transform: uppercase; display: block; margin-bottom: 3px; }
+
+  .answer-section-title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--emerald);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .answer-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .answer-list li {
+    font-size: 14.5px;
+    color: var(--ink);
+    line-height: 1.58;
+    padding-left: 2px;
+  }
+  .answer-list code {
+    background: #EEF2F6;
+    color: #0F4C81;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .trap-box {
+    background: var(--crimson-soft);
+    border-left: 4px solid var(--crimson);
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    color: #7F1D1D;
+  }
+  .trap-box strong {
+    display: block;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+    color: var(--crimson);
+  }
+  .source-line {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-style: italic;
+    margin-bottom: 16px;
+  }
+
+  /* Self-Grading Bar */
+  .grade-prompt {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+  .grade-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .grade-btn {
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    padding: 11px 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: all 0.15s ease;
+  }
+  .grade-btn small { font-size: 11px; font-weight: 500; opacity: 0.85; }
+  .grade-weak {
+    background: var(--crimson-soft);
+    color: var(--crimson);
+    border-color: #FECACA;
+  }
+  .grade-weak:hover { background: #FEE2E2; transform: translateY(-1px); }
+  .grade-review {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-color: #FDE68A;
+  }
+  .grade-review:hover { background: #FEF3C7; transform: translateY(-1px); }
+  .grade-master {
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border-color: #A7F3D0;
+  }
+  .grade-master:hover { background: #D1FAE5; transform: translateY(-1px); }
+
+  /* Nav Bar below card */
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .shortcuts-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .shortcuts-hint kbd {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* Empty / Summary State */
+  .summary-card {
+    display: none;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+  }
+  .summary-card.show { display: block; }
+  .summary-score {
+    font-size: 46px;
+    font-weight: 900;
+    color: var(--navy);
+    margin: 8px 0;
+  }
+  .missed-list {
+    text-align: left;
+    margin: 18px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .missed-item {
+    background: var(--crimson-soft);
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+  }
+
+  /* Drawer Modal for Quick Browse */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-box {
+    background: var(--surface);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+  }
+  .modal-head {
+    padding: 16px 20px;
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-search {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-soft);
+  }
+  .modal-search input {
+    width: 100%;
+    padding: 9px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+  }
+  .modal-search input:focus { border-color: var(--teal); }
+  .modal-list {
+    padding: 12px 20px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .browse-row {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    transition: all 0.12s;
+  }
+  .browse-row:hover { border-color: var(--teal); background: var(--teal-soft); }
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+  .dot-new { background: #CBD5E1; }
+  .dot-weak { background: var(--crimson); }
+  .dot-review { background: #F59E0B; }
+  .dot-master { background: var(--emerald); }
+
+  @media (max-width: 720px) {
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    .card-face { padding: 18px 18px; min-height: 360px; }
+    .q-text { font-size: 17.5px; }
+    .grade-grid { grid-template-columns: 1fr; }
+    .shortcuts-hint { display: none; }
+    .timer-bar-mini { width: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">🫁</div>
+      <div>
+        <h1>Flashcard Vấn Đáp Lâm Sàng Lao</h1>
+        <small>Chuẩn QĐ 162/2024 • BV Phạm Ngọc Thạch • X-quang & Ung thư phổi 2026</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-top accent" id="btnExamMode" title="Bốc ngẫu nhiên 10 câu thi thử vấn đáp có tính điểm & thời gian">⚡ Thi thử 10 câu</button>
+      <button class="btn-top" id="btnBrowse">🔎 Danh sách thẻ</button>
+      <button class="btn-top" id="btnSound" title="Bật/tắt âm báo đếm ngược">🔊 Âm báo: Bật</button>
+      <button class="btn-top" id="btnResetProgress" title="Xóa tiến độ tự chấm">↺ Reset</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Stats -->
+  <section class="stats-strip">
+    <div class="stat-box">
+      <div class="stat-label">Đã thuộc nhanh</div>
+      <div class="stat-val emerald" id="statMastered">0 / 104</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Cần ôn lại (Sai/Chậm)</div>
+      <div class="stat-val crimson" id="statNeedReview">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Phản xạ TB</div>
+      <div class="stat-val teal" id="statAvgTime">—</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Chuỗi trúng liên tiếp</div>
+      <div class="stat-val" id="statStreak">0 🔥</div>
+    </div>
+  </section>
+
+  <!-- Deck selector -->
+  <nav class="deck-bar" id="deckBar"></nav>
+
+  <!-- Controls -->
+  <section class="control-panel">
+    <div class="ctrl-group">
+      <span class="ctrl-label">⏱ Đếm ngược:</span>
+      <button class="seg-btn" data-sec="15">15s</button>
+      <button class="seg-btn active" data-sec="30">30s</button>
+      <button class="seg-btn" data-sec="45">45s</button>
+      <button class="seg-btn" data-sec="60">60s</button>
+      <button class="seg-btn" data-sec="0">∞</button>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Lọc:</span>
+      <select class="ctrl-select" id="filterStatus">
+        <option value="all">Tất cả thẻ</option>
+        <option value="need">Cần ôn lại (Sai / Chậm)</option>
+        <option value="unseen">Chưa học</option>
+        <option value="mastered">Đã thuộc</option>
+      </select>
+      <button class="seg-btn" id="btnShuffle" title="Xáo trộn thứ tự thẻ">🔀 Xáo trộn</button>
+      <label class="toggle-inline" title="Tự động lật thẻ sang đáp án khi đồng hồ về 0">
+        <input type="checkbox" id="chkAutoFlip" /> Tự lật khi hết giờ
+      </label>
+    </div>
+  </section>
+
+  <!-- Exam Mode Banner -->
+  <div class="exam-banner" id="examBanner">
+    <div>
+      <strong>⚡ CHẾ ĐỘ THI THỬ VẤN ĐÁP (10 CÂU NGẪU NHIÊN)</strong>
+      <span id="examSubtext" style="margin-left:8px; font-size:13px; opacity:0.92;">Trả lời miệng trước khi hết giờ, sau đó lật thẻ và tự chấm trung thực!</span>
+    </div>
+    <button class="btn-top" id="btnExitExam">✕ Thoát thi thử</button>
+  </div>
+
+  <!-- Flashcard Stage -->
+  <section class="card-stage-wrap">
+    <div class="session-meta" id="sessionMeta">
+      <div class="progress-info">
+        <span id="cardCounter">Thẻ 1 / 104</span>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:1%"></div></div>
+      </div>
+
+      <div class="timer-widget" id="timerWidget">
+        <span style="font-size:14px;">⏳</span>
+        <span class="timer-digits" id="timerDigits">30s</span>
+        <div class="timer-bar-mini"><div class="timer-bar-fill" id="timerBarFill" style="width:100%"></div></div>
+        <button class="timer-btn" id="btnPauseTimer" title="Tạm dừng / Tiếp tục (Phím P)">⏸</button>
+        <button class="timer-btn" id="btnResetTimer" title="Đặt lại đồng hồ">↺</button>
+      </div>
+    </div>
+
+    <!-- 3D Flip Scene -->
+    <div class="flip-scene" id="flipScene">
+      <div class="flip-card" id="flipCard">
+        <!-- FRONT -->
+        <div class="card-face card-front">
+          <div>
+            <div class="card-top-meta">
+              <div class="meta-left" id="frontMetaLeft"></div>
+              <span class="card-id" id="frontCardId">PNT-01</span>
+            </div>
+            <div class="question-body">
+              <div class="q-eyebrow">CÂU HỎI VẤN ĐÁP — TỰ TRẢ LỜI TRƯỚC KHI LẬT THẺ</div>
+              <div class="q-text" id="questionText"></div>
+              <div class="timeout-alert" id="timeoutAlert">⏰ Đã hết thời gian phản xạ! Hãy lật thẻ ngay để kiểm tra đáp án chuẩn.</div>
+              <div class="hint-box" id="hintBox"></div>
+              <div class="scratchpad-wrap">
+                <button class="scratchpad-toggle" id="btnToggleScratch" type="button">✏️ Ghi nháp nhanh ý chính / liều thuốc (tùy chọn)</button>
+                <textarea class="scratchpad-input" id="scratchInput" placeholder="Gõ nhanh liều mg/kg, thứ tự thử thuốc hoặc 3 ý chính bạn nghĩ ra..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn-ghost" id="btnHint" type="button">💡 Gợi ý (H)</button>
+            <button class="btn-main" id="btnFlip" type="button">🔄 Lật thẻ xem đáp án (Space)</button>
+          </div>
+        </div>
+
+        <!-- BACK -->
+        <div class="card-face card-back">
+          <div>
+            <div class="card-top-meta">
+              <div class="meta-left" id="backMetaLeft"></div>
+              <span class="card-id" id="backCardId">PNT-01</span>
+            </div>
+
+            <div class="user-recall-echo" id="userRecallEcho">
+              <strong>Nháp câu trả lời của bạn:</strong>
+              <div id="userRecallText"></div>
+            </div>
+
+            <div class="answer-section-title">
+              <span>✅ ĐÁP ÁN CHUẨN VẤN ĐÁP</span>
+              <span id="responseTimeTag" style="color:var(--teal); font-weight:700;"></span>
+            </div>
+            <ul class="answer-list" id="answerList"></ul>
+
+            <div class="trap-box" id="trapBox">
+              <strong>⚠️ BẪY ĐÁNH RỚT / LƯU Ý GIẢNG VIÊN</strong>
+              <span id="trapText"></span>
+            </div>
+            <div class="source-line" id="sourceLine"></div>
+          </div>
+
+          <div>
+            <div class="grade-prompt">Tự chấm phản xạ của bạn (tự động chuyển sang thẻ tiếp theo):</div>
+            <div class="grade-grid">
+              <button class="grade-btn grade-weak" data-grade="weak">
+                <span>✗ Chưa nhớ / Sai (1)</span>
+                <small>Sẽ lặp lại sau 3 thẻ</small>
+              </button>
+              <button class="grade-btn grade-review" data-grade="review">
+                <span>~ Nhớ mang máng (2)</span>
+                <small>Đưa vào mục Cần ôn lại</small>
+              </button>
+              <button class="grade-btn grade-master" data-grade="mastered">
+                <span>✓ Trúng & Nhanh (3)</span>
+                <small>Đánh dấu Đã thuộc</small>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary / Empty Card -->
+    <div class="summary-card" id="summaryCard">
+      <div style="font-size:38px;" id="summaryEmoji">🎉</div>
+      <h2 id="summaryTitle" style="color:var(--navy); margin-top:6px;">Hoàn thành phiên luyện tập!</h2>
+      <div class="summary-score" id="summaryScore"></div>
+      <p id="summaryDesc" style="color:var(--ink-muted); max-width:520px; margin:0 auto 14px;"></p>
+      <div class="missed-list" id="missedList"></div>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn-main" id="btnDrillMissed" style="display:none;">🔁 Luyện lại ngay các câu sai</button>
+        <button class="btn-ghost" id="btnRestartDeck">↺ Học lại từ đầu</button>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="nav-bar" id="navBar">
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost" id="btnPrev">← Thẻ trước</button>
+        <button class="btn-ghost" id="btnFlipBack" style="display:none;">↩ Lật lại câu hỏi</button>
+        <button class="btn-ghost" id="btnNext">Thẻ tiếp →</button>
+      </div>
+      <div class="shortcuts-hint">
+        Phím tắt: <kbd>Space</kbd> Lật • <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Chấm • <kbd>H</kbd> Gợi ý • <kbd>P</kbd> Tạm dừng
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Browse Modal -->
+<div class="modal-backdrop" id="browseModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong>📚 Danh sách toàn bộ thẻ vấn đáp (<span id="browseCount">104</span> thẻ)</strong>
+      <button class="btn-top" id="btnCloseBrowse">✕ Đóng</button>
+    </div>
+    <div class="modal-search">
+      <input type="text" id="browseSearch" placeholder="Tìm theo từ khóa (VD: DILI, Mannitol, Osimertinib, Roussy, katG, BS. Phúc...)" />
+    </div>
+    <div class="modal-list" id="browseList"></div>
+  </div>
+</div>
+
+<script>
+const DECKS = [{"id": "pnt_bank", "name": "Câu tủ Giảng viên & Đề PNT", "short": "Đề & GV PNT", "icon": "🎓", "desc": "BS. Gia Phúc (viết giấy), BS. Thụ (HIV/PCP), BS. Đạt (5 câu sâu), BS. Thắng & 9 quy tắc tô vàng.", "color": "#0F4C81"}, {"id": "qd162", "name": "Phác đồ, Tính liều & Vi sinh (QĐ 162)", "short": "QĐ 162 & Liều", "icon": "💊", "desc": "Phác đồ A1/A1a/B1/Kháng H/BPaLM/TPT, bảng liều 40–70 kg, AFB/Xpert Ultra/LPA/LF-LAM & 15 Red Flags.", "color": "#0E7490"}, {"id": "adr_eptb", "name": "DILI, Dị ứng, Lao ngoài phổi & Thang điểm", "short": "DILI & LNP", "icon": "🧠", "desc": "Ngưỡng DILI & thử lại thuốc, dị ứng da/SJS, LMN (MRC/Marais/Dexa), DMP (Light/ADA), TMMP/TKMP/Ho ra máu.", "color": "#B45309"}, {"id": "xquang", "name": "Đọc phim X-quang ngực (BS. Ân Võ Duy)", "short": "X-quang ngực", "icon": "🩻", "desc": "Quy trình 5 bước, ABCDE & CTR, 4 điểm mù, TDMP/TKMP/Roussy–Remy, Lao kê, 6 di chứng lao & bẫy lâm sàng.", "color": "#4338CA"}, {"id": "lung_cancer", "name": "Ung thư phổi & Đồng mắc Lao (2025–2026)", "short": "Ung thư phổi", "icon": "🔬", "desc": "Tế bào học WHO 2024, IHC & Biomarkers, TNM 9, phác đồ & liều NSCLC/SCLC, thuốc hỗ trợ & bẫy Rifampicin.", "color": "#9F1239"}];
+const ALL_CARDS = [{"id": "PNT-01", "deck": "pnt_bank", "tag": "BS. Gia Phúc • Câu 1", "badge": "Bẫy 0 điểm", "difficulty": "Cao", "question": "BN nam có HC nhiễm lao chung + HC cận ung, chọc dò dịch màng phổi (DMP). Em đề nghị trọn bộ xét nghiệm DMP gì và nêu tiêu chuẩn Light?", "hint": "5 nhóm XN DMP (nhớ Cellblock & máu đối chiếu) + 3 tiêu chuẩn Light.", "answer": ["<b>5 nhóm XN DMP (thiếu ≥ 2 ý = 0 điểm!):</b>", "1. <b>Tế bào:</b> Đếm bạch cầu + công thức (Neu, Lym).", "2. <b>Sinh hóa:</b> Protein, LDH, <b>ADA</b> (+ lấy Protein & LDH máu đối chiếu cùng lúc).", "3. <b>AFB trực tiếp</b> (+ GeneXpert).", "4. <b>Nuôi cấy MGIT</b> (+ Gram/cấy VK thường).", "5. <b>Cellblock</b> (bắt buộc vì có HC cận ung!).", "<b>Tiêu chuẩn Light (≥ 1/3 tiêu chuẩn = Dịch tiết):</b> Protein DMP/HT > <b>0,5</b>; LDH DMP/HT > <b>0,6</b>; LDH DMP > <b>2/3 ULN</b> LDH huyết thanh (~>200 U/L)."], "trap": "Không ghi chung chung 'sinh hóa, tế bào' mà phải nêu rõ đếm BC, Protein/LDH/ADA và bắt buộc nhớ Cellblock khi có HC cận ung.", "source": "Tập 5 — Bảng 1.1 (BS. Gia Phúc)"}, {"id": "PNT-02", "deck": "pnt_bank", "tag": "BS. Gia Phúc • Câu 2", "badge": "Bẫy đơn vị", "difficulty": "Cao", "question": "BN nam 55 kg, chẩn đoán Lao màng não độ I, nôn ói, đau đầu. Viết y lệnh ngày đầu tiên chuẩn BV PNT (thuốc lao, Corticoid, chống phù não)?", "hint": "Turbe 150/100, Z 500, E 400, Dexamethasone 4 mg (0,3 mg/kg độ I hoặc 0,4 mg/kg QĐ 162), Mannitol 20% 250 mL.", "answer": ["<b>Thuốc kháng lao (uống sáng lúc đói):</b>", "• <code>Turbe (R/H 150/100 mg)</code> <b>04 viên (u)</b>", "• <code>Pyrazinamid 500 mg</code> <b>03 viên (u)</b>", "• <code>Ethambutol 400 mg</code> <b>03 viên (u)</b>", "<b>Corticoid:</b> <code>Dexamethasone 4 mg</code> <b>04 ống (TMC)</b> (theo BS. Phúc độ I: 0,3 mg/kg × 55 = 16,5 mg; nếu theo QĐ 162 chung 0,4 mg/kg = 5–5,5 ống).", "<b>Chống phù não:</b> <code>Mannitol 20% 250 mL</code> <b>02 CHAI (TTM nhanh)</b>."], "trap": "Ghi sai đơn vị '02 ống' cho Mannitol 20% 250 mL → 0 điểm! Phải ghi đúng là CHAI. Nếu BN 50 kg độ II: Turbe 3v + Z 2,5v + E 2v + Dexa 4mg × 5 ống + Mannitol 2 chai.", "source": "Tập 4 Mẫu 2 & Tập 5 Bảng 1.1"}, {"id": "PNT-03", "deck": "pnt_bank", "tag": "BS. Gia Phúc • Đợt 2 (C3)", "badge": "Tính liều nhanh", "difficulty": "Cao", "question": "BN nam 40 kg, chẩn đoán Lao màng não GĐ 3. Ghi y lệnh thuốc lao + Dexamethasone ngày đầu tiên?", "hint": "40 kg: Turbe 3v, Z 2v, E 2v; LMN độ III dùng Dexamethasone 0,4 mg/kg.", "answer": ["• <code>Turbe (R/H 150/100 mg)</code> <b>03 viên (u)</b> (R 450 mg = 11,25 mg/kg; H 300 mg = 7,5 mg/kg).", "• <code>Pyrazinamid 500 mg</code> <b>02 viên (u)</b> (1.000 mg = 25 mg/kg).", "• <code>Ethambutol 400 mg</code> <b>02 viên (u)</b> (800 mg = 20 mg/kg).", "• <code>Dexamethasone 4 mg</code> <b>04 ống (TMC)</b> (LMN độ III dùng <b>0,4 mg/kg</b> × 40 kg = 16 mg/ngày).", "• Kèm <code>Mannitol 20% 250 mL</code> <b>02 chai</b> TTM nếu có tăng áp lực nội sọ."], "trap": "LMN độ II–III bắt buộc tính Dexamethasone liều 0,4 mg/kg/ngày (không dùng 0,3 mg/kg như độ I).", "source": "Tập 5 — Mục 1.1B (docsreview Đợt 2)"}, {"id": "PNT-04", "deck": "pnt_bank", "tag": "BS. Gia Phúc • Câu 3", "badge": "Câu tủ CK", "difficulty": "Trung bình", "question": "Nêu đủ 5 chỉ định đặt ống dẫn lưu (ODL) màng phổi? Chẩn đoán sơ bộ nam trẻ cao gầy, tam chứng Galliard (T), XQ lá tạng cách đỉnh phổi 4 cm?", "hint": "5 loại tràn dịch/khí/máu/mủ/dưỡng chấp + tiêu chuẩn ACCP ≥ 3 cm từ đỉnh.", "answer": ["<b>5 chỉ định đặt ODL màng phổi:</b>", "1. TDMP <b>tái lập nhanh</b>.", "2. <b>Tràn máu</b> màng phổi.", "3. <b>Tràn khí</b> màng phổi <b>lượng nhiều</b> (đỉnh ≥ 3 cm theo ACCP hoặc nách ≥ 2 cm theo BTS).", "4. <b>Tràn mủ</b> màng phổi (TMMP).", "5. <b>Tràn dịch dưỡng chấp</b> màng phổi.", "<b>Chẩn đoán sơ bộ:</b> <i>Tràn khí màng phổi (T) tự phát nguyên phát, lượng nhiều, chưa biến chứng.</i>"], "trap": "Ghi bậy thêm 1 ý sai vào danh sách 5 chỉ định là BS. Phúc không chấm cả câu!", "source": "Tập 5 — Bảng 1.1 & 1.1A"}, {"id": "PNT-05", "deck": "pnt_bank", "tag": "BS. Gia Phúc • Câu 4", "badge": "Bẫy 0 điểm", "difficulty": "Cơ bản", "question": "Phác đồ kháng sinh kinh điển điều trị Tràn mủ màng phổi (TMMP) tại BV Phạm Ngọc Thạch và thủ thuật bắt buộc đi kèm là gì?", "hint": "Cepha thế hệ 3 + 1 thuốc phủ kỵ khí + dẫn lưu.", "answer": ["• <b>Kháng sinh:</b> <code>Ceftriaxone</code> (2 g/ngày TM) <b>+</b> <code>Clindamycin</code> (600 mg × 3 TM) <b>HOẶC</b> <code>Metronidazole</code> (500 mg × 3 TTM).", "• <b>Thủ thuật bắt buộc đi kèm:</b> <b>Đặt ống dẫn lưu màng phổi</b> (KLS 4–5 đường nách giữa) để tháo sạch mủ."], "trap": "Quên kháng sinh phủ kỵ khí (Clindamycin/Metronidazole) hoặc sai tên thuốc = 0 điểm ngay!", "source": "Tập 4 Mẫu 4 & Tập 5 Câu 4"}, {"id": "PNT-06", "deck": "pnt_bank", "tag": "BS. Gia Phúc • Câu 5", "badge": "Bẫy ứ mật!", "difficulty": "Cao", "question": "BN nam dùng A1 bị vàng da, AST/ALT = 150/180, Bilirubin TT/TP = 110/150 µmol/L, HBsAg/Anti-HCV (−), SA bụng bình thường. Nêu đủ điều kiện bắt đầu thử lại thuốc lao và thử thuốc nào trước?", "hint": "3 điều kiện ngưng → thử lại; chú ý Bilirubin trực tiếp tăng rất cao (kiểu ứ mật).", "answer": ["<b>3 điều kiện bắt đầu thử lại thuốc (thiếu 1 ý = 0đ):</b>", "1. <b>AST/ALT < 2× ULN</b>.", "2. <b>Bilirubin về mức bình thường</b>.", "3. <b>Hết / bớt vàng da</b> (và hết triệu chứng viêm gan).", "<b>Thử thuốc nào trước:</b> Thử <b><code>H</code> (Isoniazid) trước</b> (thứ tự <b><code>H → Z → R</code></b>) vì tăng <b>Bilirubin trực tiếp ưu thế (ứ mật)</b> nghi do <b>Rifampicin</b> → đưa R xuống cuối cùng.", "<i>(Ghi chú thêm: nếu DILI hủy tế bào không ứ mật, chuẩn QĐ 162 thử <b><code>R → H → Z</code></b>.)</i>"], "trap": "Nếu chỉ trả lời thuộc lòng R → H → Z mà không nhận ra kiểu ứ mật Bili TT cao do R sẽ bị BS. Phúc bắt bẻ!", "source": "Tập 5 — Câu 5 & Câu 14 GK"}, {"id": "PNT-07", "deck": "pnt_bank", "tag": "BS. Gia Phúc • Đợt 2 (C5)", "badge": "Bẫy SpO2 94%", "difficulty": "Cao", "question": "BN nam 50 kg, chẩn đoán Viêm phổi do PCP, SpO₂ = 94%. Em kê đơn thuốc gì và có cho Prednisolone ngay không?", "hint": "TMP 15–20 mg/kg/ngày (viên 480 mg = 80 mg TMP); kiểm tra ngưỡng chỉ định Corticoid ở PCP.", "answer": ["• <b>Kháng sinh đặc hiệu:</b> TMP = 15 mg/kg × 50 kg = 750 mg/ngày → 750 / 80 ≈ 9,4 → <code>Cotrimoxazole 480 mg</code> <b>03 viên × 3 lần/ngày (u)</b> × <b>21 ngày</b> (hoặc <code>960 mg</code> 5 viên/ngày).", "• <b>Corticoid:</b> <b>CHƯA chỉ định Prednisolone ngay!</b> Vì <code>SpO₂ = 94%</code> tương ứng PaO₂ > 70 mmHg.", "• Chỉ phối hợp Prednisolone 21 ngày khi KMĐM có <b>PaO₂ < 70 mmHg</b> hoặc <b>A–aDO₂ ≥ 35 mmHg</b> (hoặc <b>SpO₂ < 92%</b>)."], "trap": "Cứ thấy PCP là nhắm mắt ghi luôn Prednisolone 40mg×2 mà không nhìn SpO₂ = 94% là dính bẫy!", "source": "Tập 5 — Mục 1.1B (docsreview Đợt 2)"}, {"id": "PNT-08", "deck": "pnt_bank", "tag": "BS. Gia Phúc • Đợt 2 (C7)", "badge": "Chuẩn GOLD", "difficulty": "Trung bình", "question": "Nêu đủ 5 tiêu chuẩn xuất viện của bệnh nhân Đợt cấp COPD theo chuẩn GOLD?", "hint": "Giãn phế quản dài / đi lại-ăn-ngủ / ổn định LS & KMĐM 12–24h / kỹ thuật hít / kế hoạch tái khám.", "answer": ["1. Dùng được <b>thuốc giãn phế quản tác dụng dài (LABA/LAMA)</b>, không cần SABA quá mỗi 4 giờ.", "2. BN <b>đi lại được trong phòng</b> (nếu trước đó đi lại được), <b>ăn uống và ngủ được</b> không bị thức giấc vì khó thở.", "3. <b>Lâm sàng ổn định 12–24 giờ</b> và <b>khí máu động mạch ổn định 12–24 giờ</b>.", "4. BN / người nhà <b>hiểu và thực hiện đúng kỹ thuật dùng thuốc hít</b>.", "5. Đã có <b>kế hoạch theo dõi, tái khám</b> và chăm sóc tại nhà đầy đủ."], "trap": "Hay quên tiêu chí 'ổn định lâm sàng & KMĐM 12–24 giờ' và 'hiểu đúng kỹ thuật hít'.", "source": "Tập 5 — Mục 1.1B (C7 Đợt 2)"}, {"id": "PNT-09", "deck": "pnt_bank", "tag": "BS. Trần Thái Thụ", "badge": "Câu hỏi xoáy", "difficulty": "Cao", "question": "Theo BS. Thụ, BN HIV điều trị PCP bằng Cotrimoxazole sau bao lâu đánh giá đáp ứng? Nếu sau 5 ngày KHÔNG cải thiện thì nghĩ ngay 4 nhóm nguyên nhân nào?", "hint": "Mốc 4–8 ngày (chuẩn 5 ngày); 4 nhóm: đồng nhiễm, biến chứng, thất bại/kháng thuốc, liều & steroid.", "answer": ["• <b>Mốc đánh giá đáp ứng:</b> Sau <b>4–8 ngày</b> (mốc chuẩn lâm sàng: <b>5 ngày</b>).", "• <b>4 nhóm nguyên nhân khi 5 ngày không cải thiện:</b>", "1. <b>Đồng nhiễm / chẩn đoán khác:</b> Lao phổi, viêm phổi vi khuẩn/nấm, CMV, Kaposi.", "2. <b>Biến chứng:</b> Tràn khí màng phổi (hay gặp ở PCP!), suy hô hấp tiến triển.", "3. <b>Thất bại / kháng Cotrimoxazole hoặc không dung nạp:</b> Cân nhắc đổi <code>Clindamycin + Primaquine</code> hoặc <code>Pentamidine</code>.", "4. <b>Kiểm tra lại liều Cotrimoxazole (đủ 15–20 mg/kg TMP chưa?) & chỉ định Corticoid</b>."], "trap": "Không được vội đổi thuốc chỉ sau 2–3 ngày vì PCP thường đáp ứng chậm từ ngày 4–8, nhưng đến ngày 5 xấu hơn/không đỡ phải tầm soát ngay 4 nhóm trên!", "source": "Tập 5 — Mục 1.2 (BS. Thụ)"}, {"id": "PNT-10", "deck": "pnt_bank", "tag": "BS. Trần Thái Thụ", "badge": "Công thức thuộc lòng", "difficulty": "Trung bình", "question": "Nêu lịch giảm liều Prednisolone 21 ngày cho bệnh nhân PCP có suy hô hấp (PaO₂ < 70 mmHg) và liều dự phòng thứ phát sau đó?", "hint": "Ngày 1–5 → Ngày 6–10 → Ngày 11–21 → Dự phòng Cotrim 960.", "answer": ["• <b>Ngày 1–5:</b> <code>Prednisolone 40 mg × 2 lần/ngày</code> (80 mg/ngày, uống sau ăn).", "• <b>Ngày 6–10:</b> <code>Prednisolone 40 mg × 1 lần/ngày</code>.", "• <b>Ngày 11–21:</b> <code>Prednisolone 20 mg × 1 lần/ngày</code>.", "• <b>Dự phòng thứ phát sau 21 ngày:</b> <code>Cotrimoxazole 960 mg × 1 viên/ngày</code> (cho đến khi CD4 > 200 tế bào/µL bền vững ≥ 3 tháng trên ARV)."], "trap": "Nhớ kèm PPI (Omeprazole 20 mg) bảo vệ dạ dày và kiểm tra đường huyết khi đánh Prednisolone liều cao 80 mg/ngày.", "source": "Tập 4 Mẫu 3 & Tập 5 Mục 1.2"}, {"id": "PNT-11", "deck": "pnt_bank", "tag": "BS. Trần Thái Thụ", "badge": "Kinh điển", "difficulty": "Cơ bản", "question": "Đọc đủ 4 tiêu chuẩn SIRS và cách áp dụng quyết định dùng kháng sinh tĩnh mạch sớm trên ca sốt – ho – khó thở nhập khoa?", "hint": "T, Mạch, Nhịp thở/PaCO2, WBC; ngưỡng ≥ 2/4.", "answer": ["<b>4 tiêu chuẩn SIRS (dương tính khi ≥ 2/4 kèm ổ nghi nhiễm khuẩn):</b>", "1. <b>Nhiệt độ:</b> > <b>38°C</b> hoặc < <b>36°C</b>.", "2. <b>Mạch:</b> > <b>90 lần/phút</b>.", "3. <b>Hô hấp:</b> Nhịp thở > <b>20 lần/phút</b> hoặc PaCO₂ < <b>32 mmHg</b>.", "4. <b>Bạch cầu (WBC):</b> > <b>12 K/µL</b>, < <b>4 K/µL</b>, hoặc > <b>10%</b> bạch cầu non (band).", "• <b>Áp dụng:</b> Đủ ≥ 2/4 + nghi nhiễm khuẩn → <b>khởi trị KS tĩnh mạch sớm</b> (<code>Ceftriaxone + Macrolide</code>); <b>tránh Fluoroquinolone đơn độc</b> khi chưa loại trừ lao!"], "trap": "Corticoid có thể che lấp cơn sốt và làm tăng giả WBC/Neutrophil — luôn biện luận kỹ nếu BN đang dùng steroid!", "source": "Tập 5 — Bảng 1.1B"}, {"id": "PNT-12", "deck": "pnt_bank", "tag": "BS. Lê Thành Đạt • Câu tủ", "badge": "Cấp cứu TT 51", "difficulty": "Cao", "question": "BN sau uống/tiêm thuốc lao bị Sốc phản vệ → Em xử trí cấp cứu từng bước theo TT 51/2017/TT-BYT như thế nào? Có được thử lại thuốc đó không?", "hint": "Ngừng thuốc → Adrenaline 1 mg/mL (0,5 mg TB đùi mỗi 3–5p) → Oxy + NaCl 0,9% → Steroid/H1 → Theo dõi 24h.", "answer": ["1. <b>Ngừng ngay</b> thuốc lao đang dùng.", "2. Tiêm bắp ngay <b><code>Adrenaline 1 mg/mL</code> — 1/2 ống (0,5 mg)</b> mặt trước ngoài đùi; nhắc lại mỗi <b>3–5 phút</b> đến khi mạch/HA ổn.", "3. Nằm đầu thấp chân cao, <b>thở oxy 6–10 L/phút</b>, đặt đường truyền <b><code>NaCl 0,9%</code> 10–20 mL/kg</b> truyền nhanh.", "4. Hỗ trợ: <code>Methylprednisolone 40–80 mg</code> TM + kháng Histamin H1 (<code>Diphenhydramine</code>).", "5. <b>Theo dõi tối thiểu 24 giờ</b> (phòng phản vệ 2 pha).", "• <b>Thử lại thuốc?</b> <b>TUYỆT ĐỐI CẤM</b> dùng lại / test kích thích / giảm mẫn cảm thuốc gây phản vệ ≥ độ II!"], "trap": "Quên tiêm bắp Adrenaline ngay đầu tiên (mà đi tiêm Corticoid trước) là lỗi đánh rớt ngay lập tức!", "source": "Tập 5 — Bảng 1.4 Câu 3 (BS. Đạt)"}, {"id": "PNT-13", "deck": "pnt_bank", "tag": "BS. Lê Thành Đạt • Câu sâu", "badge": "Vấn đáp sâu", "difficulty": "Cao", "question": "Tầm soát Lao tiềm ẩn bằng gì? Nếu 1 trong 5 sinh viên y khoa khỏe mạnh có xét nghiệm lao tiềm ẩn dương tính thì em xử trí thế nào?", "hint": "TST/TBST/IGRA + XQ loại trừ lao hoạt động; nguy cơ tiến triển 5–10% suốt đời.", "answer": ["• <b>Tầm soát:</b> <b><code>TST</code> (Mantoux), <code>TBST</code>, hoặc <code>IGRA</code></b> + bắt buộc <b>X-quang ngực & sàng lọc triệu chứng</b> để <b>loại trừ lao hoạt động</b> trước.", "• <b>Xử trí ở 1 trong 5 SV khỏe mạnh:</b> <b>Không phải ai cũng điều trị ngay</b> vì nguy cơ tiến triển thành lao hoạt động chỉ khoảng <b>5–10% suốt đời</b> nếu không thuộc nhóm nguy cơ cao theo QĐ 162 (HIV, tiếp xúc hộ gia đình nguồn lây mới, dùng thuốc ức chế miễn dịch/anti-TNFα, lọc thận, ghép tạng...).", "• Chỉ cân nhắc tư vấn điều trị dự phòng (TPT) nếu thuộc nhóm NVYT/SV mới chuyển đổi TST/IGRA dương sau tiếp xúc trực tiếp ca AFB (+)."], "trap": "Trả lời 'cứ IGRA/TST dương là cho uống 6H ngay không cần X-quang' → dính bẫy nặng vì có thể bỏ sót lao hoạt động gây kháng thuốc!", "source": "Tập 5 — Bảng 1.4 Câu 1 (BS. Đạt)"}, {"id": "PNT-14", "deck": "pnt_bank", "tag": "BS. Lê Thành Đạt • Câu sâu", "badge": "Vấn đáp sâu", "difficulty": "Cao", "question": "Áp xe phổi điều trị và đánh giá đáp ứng ra sao? Kể các yếu tố nguy cơ ĐẶC THÙ của áp xe phổi do vi khuẩn kỵ khí?", "hint": "KS phủ kỵ khí 3–6 tuần + dẫn lưu tư thế; đáp ứng sốt sau 4–7 ngày; YTNC hít sặc + răng miệng.", "answer": ["• <b>Điều trị:</b> Kháng sinh TM <b>phủ kỵ khí</b> (<code>Ceftriaxone + Clindamycin/Metronidazole</code> hoặc <code>Ampicillin-Sulbactam</code>/<code>Amox-Clav</code> kéo dài <b>3–6 tuần</b>) + <b>dẫn lưu tư thế / VLTL hô hấp</b>; nội soi PQ loại trừ tắc nghẽn/u nếu không đáp ứng.", "• <b>Đánh giá đáp ứng:</b> Giảm/hết sốt sau <b>4–7 ngày</b>, giảm lượng & mùi hôi đàm, giảm WBC/CRP, XQ thu nhỏ ổ áp xe sau 2–4 tuần.", "• <b>YTNC đặc thù của vi khuẩn kỵ khí (nguy cơ hít sặc dịch hầu họng):</b> (1) <b>Nghiện rượu</b>; (2) <b>Rối loạn tri giác / động kinh / đột quỵ / gây mê</b>; (3) <b>Khó nuốt / bệnh thực quản / GERD</b>; (4) <b>Vệ sinh răng miệng kém / viêm nha chu – sâu răng</b>."], "trap": "Sinh viên hay quên nhóm 'vệ sinh răng miệng kém / viêm nha chu' và 'nghiện rượu / động kinh' khi BS. Đạt hỏi xoáy YTNC kỵ khí.", "source": "Tập 5 — Bảng 1.4 Câu 2 (BS. Đạt)"}, {"id": "PNT-15", "deck": "pnt_bank", "tag": "BS. Lê Thành Đạt • Câu sâu", "badge": "Phân loại 9–10đ", "difficulty": "Cao", "question": "XQ nghi Ung thư phổi dạng kê nhưng các nốt quá nhỏ không sinh thiết xuyên thành ngực được, sinh thiết hạch ngoại biên cũng ÂM TÍNH → Chuỗi bước tiếp theo để có Giải phẫu bệnh?", "hint": "Nội soi PQ (BAL/TBB) → Tìm u nguyên phát ngoài phổi (CT bụng-chậu/PET-CT/nội soi) → Tủy xương → VATS.", "answer": ["1. <b>Nội soi phế quản:</b> Rửa phế quản – phế nang (<b>BAL</b> tìm tế bào ác tính) + <b>sinh thiết xuyên vách phế quản (TBB)</b>.", "2. <b>CT ngực – bụng – chậu có cản quang / PET-CT:</b> Truy tìm <b>khối u nguyên phát ở cơ quan khác</b> để sinh thiết dễ hơn (nội soi dạ dày–đại tràng, tuyến giáp, vú, gan...).", "3. <b>Sinh thiết tủy xương:</b> Nếu có giảm tế bào máu / nghi di căn tủy.", "4. <b>Bước cuối cùng:</b> <b>Sinh thiết phổi qua nội soi lồng ngực (VATS)</b>."], "trap": "Đừng dừng ở câu 'em chụp CT-scan chẩn đoán xác định K phổi' — CT-scan KHÔNG bao giờ thay thế được Giải phẫu bệnh!", "source": "Tập 5 — Bảng 1.4 Câu 4 (BS. Đạt)"}, {"id": "PNT-16", "deck": "pnt_bank", "tag": "BS. Lê Thành Đạt • Câu sâu", "badge": "Cấp cứu TKTW", "difficulty": "Cao", "question": "BN Lao màng não đang điều trị đột ngột HÔN MÊ hoặc LIỆT 2 CHI DƯỚI → Em nghĩ ngay 4 biến chứng nào và xử trí cấp cứu gì?", "hint": "Não úng thủy / Nhồi máu não / Viêm màng nhện tủy – Pott / Hạ Na+ máu; CT/MRI khẩn + ĐGĐ + Ngoại TK.", "answer": ["<b>4 biến chứng cấp phải nghĩ ngay:</b>", "1. <b>Não úng thủy cấp / tụt não</b> (gây hôn mê nhanh).", "2. <b>Nhồi máu não</b> do viêm tắc mạch nền sọ.", "3. <b>Viêm màng nhện tủy / áp-xe ngoài màng cứng / lao cột sống (Pott)</b> chèn ép tủy (gây liệt 2 chi dưới, bí tiểu).", "4. <b>Hạ Na⁺ máu nặng</b> (SIADH / CSW).", "<b>Xử trí khẩn:</b> Đánh giá ABC, GCS, đồng tử → <b>Chụp CT/MRI sọ não (nếu hôn mê) hoặc MRI cột sống (nếu liệt 2 chi dưới) cấp cứu</b> + <b>Điện giải đồ & đường máu mao mạch khẩn</b> → duy trì Dexamethasone + Mannitol 20% + <b>hội chẩn Ngoại Thần kinh</b> dẫn lưu não thất / giải áp."], "trap": "Luôn kiểm tra Đường máu mao mạch + Ion đồ (Na⁺) song song với CT/MRI vì hạ đường huyết và hạ Na⁺ nặng gây hôn mê rất nhanh nhưng xử trí được ngay!", "source": "Tập 5 — Bảng 1.4 Câu 5 (BS. Đạt)"}, {"id": "PNT-17", "deck": "pnt_bank", "tag": "BS. Nguyễn Đình Thắng", "badge": "Logic Bệnh án", "difficulty": "Trung bình", "question": "Theo BS. Thắng, mốc thời gian khi viết Chẩn đoán sơ bộ / Đề nghị CLS khác gì với Hướng xử trí trong bệnh án thi? Và vì sao LMN bắt buộc chụp XQ phổi?", "hint": "CĐSB/CLS = lúc NHẬP VIỆN; Xử trí = HIỆN TẠI; tỷ lệ 50% tổn thương phổi & 30% lao kê.", "answer": ["• <b>Logic thời gian:</b> <b>CĐSB, CĐPB và Đề nghị CLS</b> phải đứng ở mốc <b>LÚC NHẬP VIỆN</b> (chưa nhìn kết quả CLS sau đó để đưa vào CĐSB!); còn <b>Hướng xử trí</b> đứng ở thời điểm <b>HIỆN TẠI</b>.", "• <b>Vì sao chụp XQ phổi ở BN Lao màng não?</b> Vì có tới <b>50%</b> BN LMN có tổn thương phổi trên XQ và <b>30%</b> là <b>lao kê</b> (giúp củng cố chẩn đoán và tìm nguồn lấy đàm xét nghiệm)."], "trap": "Ghi 'Viêm gan do thuốc lao mức độ nặng' ngay ở Chẩn đoán sơ bộ (khi chưa có men gan) là vi phạm logic thời gian nặng!", "source": "Tập 4 Bảng 2.1 & Tập 5 Bảng 1.2"}, {"id": "PNT-18", "deck": "pnt_bank", "tag": "BS. Nguyễn Đình Thắng", "badge": "Nguyên tắc cốt lõi", "difficulty": "Cơ bản", "question": "Nêu 4 nguyên tắc điều trị lao (4 đúng) và nguyên tắc chọn phác đồ khi bệnh nhân mắc lao ĐA CƠ QUAN?", "hint": "Phối hợp, Đúng liều, Đều đặn, Đủ thời gian; chọn phác đồ dài nhất.", "answer": ["<b>4 nguyên tắc điều trị lao:</b>", "1. <b>Phối hợp thuốc:</b> Ít nhất 3 thuốc tấn công, ≥ 2 thuốc duy trì (tránh kháng thuốc).", "2. <b>Đúng liều:</b> Tính theo cân nặng (mg/kg), không vượt liều tối đa.", "3. <b>Đều đặn:</b> Uống 1 lần/ngày, cùng giờ, xa bữa ăn (trước ăn 1h hoặc sau ăn 2h), có giám sát (DOT).", "4. <b>Đủ thời gian:</b> Đủ cả giai đoạn tấn công và duy trì.", "• <b>Lao đa cơ quan:</b> Chọn <b>phác đồ của cơ quan có thời gian điều trị DÀI NHẤT</b> (VD: Lao phổi + LMN/xương khớp nhạy cảm → chọn <b>B1: <code>2HRZE/10RHE</code>, 12 tháng</b>)."], "trap": "Không được tách riêng phác đồ 6 tháng cho phổi và 12 tháng cho màng não — chỉ dùng 1 phác đồ dài nhất phủ toàn bộ.", "source": "Tập 5 — Bảng 1.2 Câu 4 & 11"}, {"id": "PNT-19", "deck": "pnt_bank", "tag": "BS. Thắng • 9 Quy tắc tô vàng", "badge": "Cấm kỵ lâm sàng", "difficulty": "Cao", "question": "Khi nào CHỐNG CHỈ ĐỊNH tuyệt đối bơm rửa khoang màng phổi? Và bệnh nhân đang AFB (+) có được mổ cấp cứu cắt thùy phổi không?", "hint": "Rò phế quản – màng phổi; nguyên tắc âm hóa AFB trước mổ.", "answer": ["• <b>Bơm rửa màng phổi:</b> <b>CHỐNG CHỈ ĐỊNH tuyệt đối</b> khi có <b>lỗ rò phế quản – màng phổi</b> (vì dịch rửa sẽ tràn vào phế quản gây sặc, ngạt thở và lan tràn mủ sang phổi lành!).", "• <b>Phẫu thuật khi AFB (+):</b> <b>CẤM mổ chương trình/cấp cứu</b> khi AFB còn dương (trừ cấp cứu đe dọa tính mạng không còn cách nào khác). Phải điều trị nội khoa tấn công cho đến khi <b>âm hóa AFB</b> mới hội chẩn ngoại."], "trap": "Cũng tuyệt đối KHÔNG sinh thiết mù màng phổi khi đang nghi Tràn mủ màng phổi (đưa mủ/VK vào máu gây nhiễm trùng huyết!).", "source": "Tập 5 — Bảng 1.3 (9 quy tắc tô vàng)"}, {"id": "PNT-20", "deck": "pnt_bank", "tag": "9 Quy tắc tô vàng • Cấp cứu", "badge": "Cấm kỵ tử vong", "difficulty": "Cao", "question": "Xử trí ban đầu Chèn ép tim cấp (Ép tim cấp) trong lao màng ngoài tim: truyền gì và CẤM dùng thuốc gì? Còn COPD thở oxy SpO₂ = 96% có tốt không?", "hint": "Giữ tiền tải NaCl 0,9% 500 mL, cấm lợi tiểu/hạ áp; mục tiêu SpO2 COPD 88–92%.", "answer": ["• <b>Chèn ép tim cấp:</b> Truyền <b><code>NaCl 0,9% 500 mL</code></b> giữ tiền tải trong lúc chờ chọc tháo dịch màng ngoài tim cấp cứu. <b>TUYỆT ĐỐI CẤM dùng lợi tiểu hoặc thuốc hạ áp</b> (làm tụt tiền tải gây sụp tuần hoàn tử vong ngay!).", "• <b>COPD có SpO₂ = 96%:</b> Là <b>QUÁ CAO!</b> Phải hạ lưu lượng oxy về mục tiêu <b><code>SpO₂ 88–92%</code></b> để tránh ức chế trung tâm hô hấp và tăng ứ CO₂."], "trap": "Ngoài ra: KHÔNG tiêm Furosemide (Lasix) IV để hạ cơn tăng huyết áp đơn thuần tại bệnh phòng (trừ phù phổi cấp!).", "source": "Tập 5 — Bảng 1.3"}, {"id": "PNT-21", "deck": "pnt_bank", "tag": "Đề GK 2026 • Câu 3 & 10", "badge": "Bẫy HIV + ARV", "difficulty": "Cao", "question": "BN HIV CD4 78, lao Xpert (+) đang A1 tháng 1, mới dùng ARV 10 ngày; đột ngột sốt 3 ngày, đàm đục, Neu 90%, CRP 96, đông đặc mới đáy (T), SpO₂ 90%. Chẩn đoán & xử trí?", "hint": "Cấp tính 3 ngày + đàm đục + đông đặc mới + CRP 96 → Viêm phổi cộng đồng đồng mắc (không phải PCP!).", "answer": ["• <b>Chẩn đoán:</b> <b>Viêm phổi cộng đồng (CAP)</b> đồng mắc trên nền Lao phổi / HIV.", "• <b>Xử trí:</b> <b>Tiếp tục thuốc kháng lao + thêm Kháng sinh tĩnh mạch</b> điều trị CAP (tránh FQ đơn độc) + thở oxy.", "• <i>Không chọn Cotrimoxazole + Corticoid</i> vì XQ là <b>đông đặc mới đáy trái</b> + đàm mủ + CRP 96 (không phải kính mờ 2 bên kiểu PCP)."], "trap": "Đừng thấy HIV CD4 < 100 là tự động chốt PCP hoặc IRIS — phải đọc kỹ tính chất cấp tính, đàm mủ và hình ảnh đông đặc khu trú!", "source": "Tập 5 — Đề GK 2026 (Câu 3 & 10)"}, {"id": "PNT-22", "deck": "pnt_bank", "tag": "Đề GK 2026 • Câu 12", "badge": "Bẫy ADA giả!", "difficulty": "Cao", "question": "BN nam 62 tuổi suy tim mạn, không sốt; DMP có Protein 22/68 (=0,32), LDH 115/320 (=0,36), BC 65 (Lym 85%), nhưng ADA = 46 U/L. Kết luận TDMP do lao hay suy tim?", "hint": "Kiểm tra tiêu chuẩn Light trước khi nhìn ADA!", "answer": ["• <b>Kết luận:</b> <b>TDMP dịch thấm do Suy tim!</b>", "• <b>Giải thích:</b> Không thỏa bất kỳ tiêu chuẩn nào của Light (Pro 0,32 < 0,5; LDH 0,36 < 0,6; LDH dịch 115 < 200) → <b>Dịch thấm</b>.", "• <b>Quy tắc vàng:</b> <b>ADA > 40 U/L CHỈ có giá trị chẩn đoán lao trên DỊCH TIẾT!</b> Khi là dịch thấm, ADA cao là dương tính giả."], "trap": "Nhìn thấy 'Lym 85% + ADA 46' rồi vội kết luận Lao màng phổi mà quên kiểm tra Light là sập bẫy 100%!", "source": "Tập 5 — Đề GK 2026 Câu 12"}, {"id": "PNT-23", "deck": "pnt_bank", "tag": "Đề GK 2026 • Câu 13 & NTM", "badge": "Thuộc lòng", "difficulty": "Trung bình", "question": "Nêu phân loại 4 nhóm NTM theo Runyon (kèm ví dụ điển hình) và 3 tiêu chuẩn chẩn đoán bệnh phổi do NTM theo QĐ 162?", "hint": "I quang sắc (kansasii), II ám sắc (scrofulaceum), III không sắc (MAC), IV mọc nhanh (abscessus).", "answer": ["<b>4 nhóm Runyon:</b>", "• <b>Nhóm I (Quang sắc):</b> <i>M. kansasii</i>.", "• <b>Nhóm II (Ám sắc — sinh sắc tố ngoài ánh sáng):</b> <b><i>M. scrofulaceum</i></b>.", "• <b>Nhóm III (Không sắc tố):</b> <i>M. avium complex (MAC)</i>.", "• <b>Nhóm IV (Mọc nhanh):</b> <i>M. abscessus</i>.", "<b>3 tiêu chuẩn chẩn đoán bệnh phổi NTM:</b> (1) Lâm sàng hô hấp + (2) HRCT có nốt/hang/giãn PQ + loại trừ nguyên nhân khác + (3) Vi sinh: <b>≥ 2 mẫu đàm (+)</b> cùng loài, hoặc ≥ 1 mẫu BAL/rửa PQ (+), hoặc mô bệnh (+)."], "trap": "Câu 13 đề GK hỏi đích danh nhóm II sinh sắc tố ngoài ánh sáng (Scotochromogens) → M. scrofulaceum!", "source": "Tập 5 Câu 13 & Tập 6 Mục 7"}, {"id": "PNT-24", "deck": "pnt_bank", "tag": "Đề GK 2026 • Câu 17", "badge": "Sinh lý bệnh", "difficulty": "Trung bình", "question": "BN nam 50t, lao phổi cũ 5 năm; thận (P) teo vôi hóa, thận (T) giãn đài bể thận + hẹp niệu quản đoạn gần bàng quang, bàng quang thành dày, AFB nước tiểu (+). Giải thích cơ chế lan truyền?", "hint": "Lao thận (P) → niệu quản (P) → bàng quang → trào ngược/lan sang niệu quản (T).", "answer": ["• <b>Cơ chế cổ điển:</b> Vi khuẩn lao theo đường máu đến thận (P) trước → gây phá hủy, teo và vôi hóa thận (P) → lan xuống niệu quản (P) → gây <b>viêm lao dày thành bàng quang</b> (bàng quang nhỏ co thắt) → <b>trào ngược bàng quang – niệu quản / lan ngược sang niệu quản (T)</b> gây hẹp đoạn thấp và giãn đài bể thận (T)."], "trap": "Nhớ: lao tiết niệu thường có 'đái mủ vô khuẩn' (bạch cầu niệu cao nhưng cấy vi khuẩn thường âm tính!).", "source": "Tập 5 — Đề GK 2026 Câu 17"}, {"id": "PNT-25", "deck": "pnt_bank", "tag": "Đề GK 2026 • Câu 20", "badge": "Tính SAAG", "difficulty": "Trung bình", "question": "BN xơ gan rượu + VGSV C, báng bụng (Albumin máu 22 g/L, Albumin dịch báng 0,9 g/L, Protein dịch 19 g/L, ADA 6 U/L), Xpert đàm (+). Biện luận dịch báng & tính SAAG?", "hint": "SAAG = Alb máu − Alb dịch; ngưỡng ≥ 11 g/L là tăng áp tĩnh mạch cửa.", "answer": ["• <b>SAAG = 22 − 0,9 = 21,1 g/L (≥ 11 g/L)</b> → Dịch báng do <b>tăng áp tĩnh mạch cửa (Xơ gan Child C)</b>.", "• <b>ADA dịch báng = 6 U/L (thấp)</b> → ít nghĩ lao màng bụng.", "• <b>Kết luận:</b> Xơ gan mất bù Child C kèm Lao phổi Xpert (+) (không chẩn đoán nhầm lao màng bụng!)."], "trap": "Luôn tính SAAG khi gặp dịch báng ở bệnh nhân có bệnh gan; SAAG ≥ 11 g/L = tăng áp cửa, SAAG < 11 g/L mới hướng lao màng bụng / ung thư phúc mạc.", "source": "Tập 5 — Đề GK 2026 Câu 20"}, {"id": "QD-01", "deck": "qd162", "tag": "QĐ 162/2024 • Phác đồ mới", "badge": "Mới 2024!", "difficulty": "Cao", "question": "Phác đồ 4 tháng A1a (2HPMZ/2HPM) trong QĐ 162/2024 chỉ định cho đối tượng nào và nêu các CHỐNG CHỈ ĐỊNH bắt buộc phải nhớ?", "hint": "≥ 12 tuổi, ≥ 40 kg, lao phổi nhạy cảm; CCĐ: ngoài phổi, HIV CD4 < 100, thai phụ; P uống cùng bữa ít béo.", "answer": ["• <b>Công thức:</b> <code>2HPMZ / 2HPM</code> (4 tháng: Isoniazid + Rifapentine + Moxifloxacin + Pyrazinamid).", "• <b>Chỉ định:</b> <b>Lao phổi</b> nhạy cảm thuốc ở bệnh nhân <b>≥ 12 tuổi, cân nặng ≥ 40 kg</b>.", "• <b>CHỐNG CHỈ ĐỊNH:</b> Lao <b>ngoài phổi</b> (LMN, xương khớp...), <b>HIV có CD4 < 100</b>, <b>phụ nữ có thai/cho con bú</b>, cân nặng < 40 kg.", "• <b>Cách uống đặc biệt:</b> <b>Rifapentine (P) uống CÙNG bữa ăn ít béo</b> (khác với Rifampicin uống lúc đói!)."], "trap": "Không được kê A1a cho lao màng não, lao xương khớp, thai phụ hoặc HIV CD4 < 100!", "source": "Tập 6 — Mục 1 (QĐ 162/2024)"}, {"id": "QD-02", "deck": "qd162", "tag": "QĐ 162/2024 • Phác đồ trẻ em", "badge": "Mới 2024!", "difficulty": "Trung bình", "question": "Phác đồ rút ngắn 4 tháng A2a (2HRZE/2RH) ở trẻ em áp dụng cho độ tuổi nào và phải thỏa đủ 3 tiêu chí bệnh nhẹ nào?", "hint": "Trẻ 3 tháng – 16 tuổi; XQ nhẹ + Xpert âm/vết/rất thấp/thấp + LS nhẹ không nhập viện.", "answer": ["• <b>Độ tuổi:</b> Trẻ từ <b>3 tháng đến 16 tuổi</b>.", "• <b>Đủ 3 tiêu chí bệnh nhẹ:</b>", "1. <b>X-quang ngực nhẹ:</b> Tổn thương khu trú < 1 thùy, không hang, không lao kê, không hạch chèn ép đường thở, không TDMP phức tạp.", "2. <b>Vi sinh:</b> Xpert <b>âm tính, vết (trace), rất thấp hoặc thấp</b>.", "3. <b>Lâm sàng:</b> Triệu chứng nhẹ, <b>không cần nhập viện</b>."], "trap": "Trẻ em điều trị lao phải cân lại và chỉnh liều thuốc hàng tháng theo cân nặng tăng lên!", "source": "Tập 6 — Mục 1 (QĐ 162/2024)"}, {"id": "QD-03", "deck": "qd162", "tag": "QĐ 162/2024 • Kháng H", "badge": "Hay ra thi!", "difficulty": "Trung bình", "question": "BN lao phổi AFB (+), Xpert MTB (+) không kháng R, LPA hàng 1 có đột biến katG, LPA hàng 2 không kháng FQ. Đây có phải MDR-TB không? Chọn phác đồ nào?", "hint": "katG = kháng H nồng độ cao đơn độc; phác đồ 6 R(H)ZE-Lfx.", "answer": ["• <b>Có phải MDR-TB không?</b> <b>KHÔNG!</b> Đột biến <i>katG</i> đơn độc = <b>kháng Isoniazid nồng độ cao</b> đơn thuần (MDR phải kháng ít nhất cả R + H).", "• <b>Phác đồ chuẩn QĐ 162:</b> <b><code>6 R(H)ZE-Lfx</code></b> dùng hằng ngày trong <b>6 tháng</b>.", "• <b>Theo dõi:</b> Làm Xpert ở tháng 0, 2, 3; không thêm Streptomycin (trừ LMN)."], "trap": "Gọi đột biến katG đơn độc là MDR-TB là 1 trong 15 Red Flags đánh rớt ngay!", "source": "Tập 5 Câu 11, 16 & Tập 6 Mục 1"}, {"id": "QD-04", "deck": "qd162", "tag": "QĐ 162/2024 • Lao đa kháng", "badge": "Cập nhật 2024", "difficulty": "Cao", "question": "So sánh chỉ định & chống chỉ định của phác đồ 6 BPaLM (MDR/RR) và 6–9 BPaL (Pre-XDR) trong QĐ 162/2024?", "hint": "≥ 14 tuổi, uống 7 ngày/tuần; QTcF (>450 vs >500 ms); CCĐ ngoài phổi nặng, thai phụ.", "answer": ["• <b><code>6 BPaLM</code> (Bdq + Pa + Lzd + Mfx — 6 tháng, 7 ngày/tuần):</b> Chỉ định cho <b>MDR/RR-TB ≥ 14 tuổi, KHÔNG kháng FQ</b>. CCĐ: <b>QTcF > 450 ms</b>, AST/ALT ≥ 3× ULN, lao TKTW/xương khớp/toàn thể, thai phụ.", "• <b><code>6–9 BPaL</code> (Bdq + Pa + Lzd — 6–9 tháng, 7 ngày/tuần):</b> Chỉ định cho <b>Pre-XDR (kháng FQ) ≥ 14 tuổi</b>. CCĐ: <b>QTcF > 500 ms</b>, < 35 kg / BMI < 17, lao ngoài phổi nặng, thai phụ.", "• <b>Nếu thai phụ bị MDR-TB:</b> Chọn <b><code>C2a</code></b> (thay Pto bằng Lzd [2 tháng], vì C1a có Pto chống chỉ định thai kỳ!)."], "trap": "Nhớ C1a có Prothionamide (Pto) gây quái thai nên thai phụ MDR-TB phải chọn C2a (không dùng BPaLM và không dùng C1a!).", "source": "Tập 6 — Mục 1 (QĐ 162/2024)"}, {"id": "QD-05", "deck": "qd162", "tag": "QĐ 162 • Tính liều mg/kg", "badge": "Thuộc lòng 100%", "difficulty": "Cơ bản", "question": "Đọc chính xác liều chuẩn (mg/kg/ngày) và liều tối đa (mg/ngày) của 5 thuốc lao hàng 1 (H, R, Z, E, S) cho người lớn theo QĐ 162?", "hint": "H 5 (max 300), R 10 (max 600), Z 25 (max 2000), E 15 (max 1600), S 15 (max 1000).", "answer": ["• <b>H (Isoniazid):</b> <b>5 mg/kg</b> (4–6) • Tối đa <b>300 mg/ngày</b>.", "• <b>R (Rifampicin):</b> <b>10 mg/kg</b> (8–12) • Tối đa <b>600 mg/ngày</b>.", "• <b>Z (Pyrazinamid):</b> <b>25 mg/kg</b> (20–30) • Tối đa <b>2.000 mg/ngày</b>.", "• <b>E (Ethambutol):</b> <b>15 mg/kg</b> (15–20) • Tối đa <b>1.600 mg/ngày</b>.", "• <b>S (Streptomycin):</b> <b>15 mg/kg</b> (12–18) • Tối đa <b>1.000 mg/ngày</b> (giảm còn 750 mg nếu > 50 tuổi hoặc < 50 kg).", "<i>(Trẻ < 25 kg: H 10, R 15, Z 35, E 20 mg/kg.)</i>"], "trap": "Phản xạ nhầm H max 400 hay E max 1200 sẽ bị bắt bẻ ngay khi tính liều!", "source": "Tập 6 — Bảng mục 2"}, {"id": "QD-06", "deck": "qd162", "tag": "BV PNT • Quy đổi viên", "badge": "Thi viết hay hỏi", "difficulty": "Trung bình", "question": "Quy đổi nhanh số viên HRZE FDC (QĐ 162) và bộ thuốc BV PNT (Turbe 150/100, Z 500, E 400) cho các mốc cân nặng 40 kg, 50 kg và 60 kg?", "hint": "FDC: 40–54 kg = 3v, 55–70 kg = 4v; PNT: 40kg (3-2-2), 50kg (3-2,5-2), 60kg (4-3-3).", "answer": ["<b>Viên phối hợp FDC HRZE (75/150/400/275):</b>", "• 25–39 kg: <b>2 viên</b> • 40–54 kg: <b>3 viên</b> • 55–70 kg: <b>4 viên</b> • > 70 kg: <b>5 viên</b>.", "<b>Bộ thuốc BV PNT (Turbe R/H 150/100 — Z 500 — E 400):</b>", "• <b>40 kg:</b> Turbe <b>3v</b> — Z <b>2v</b> — E <b>2v</b>.", "• <b>50 kg:</b> Turbe <b>3v</b> — Z <b>2,5v</b> — E <b>2v</b>.", "• <b>55–60 kg:</b> Turbe <b>4v*</b> — Z <b>3v</b> — E <b>3v</b>."], "trap": "4 viên Turbe chứa 400 mg H (cao hơn max 300 mg QĐ 162) — nếu giảng viên hỏi xoáy, giải thích đây là quy ước thực hành tại BV PNT và cần theo dõi sát men gan + bổ sung Vitamin B6!", "source": "Tập 4 Mẫu 1 & Tập 6 Mục 2"}, {"id": "QD-07", "deck": "qd162", "tag": "QĐ 162 • TDP 5 thuốc", "badge": "Câu vớt điểm", "difficulty": "Cơ bản", "question": "Liệt kê nhanh các tác dụng phụ đặc trưng nhất của 5 thuốc lao hàng 1 (R, H, Z, E, S) và thuốc nào chống chỉ định tuyệt đối cho phụ nữ có thai?", "hint": "R ứ mật/đỏ cam, H TK ngoại biên, Z viêm gan nặng nhất/gout, E mắt đỏ-lục, S tai-thận.", "answer": ["• <b>R (Rifampicin):</b> Đỏ cam nước tiểu/dịch tiết, <b>viêm gan ứ mật</b>, giảm tiểu cầu/tán huyết, suy thận cấp, hội chứng giả cúm.", "• <b>H (Isoniazid):</b> Viêm gan, <b>viêm thần kinh ngoại biên</b> (dự phòng/điều trị bằng <b>Vitamin B6</b>).", "• <b>Z (Pyrazinamid):</b> <b>Độc gan nặng nhất</b>, tăng acid uric máu / đau khớp / cơn gout cấp.", "• <b>E (Ethambutol):</b> <b>Viêm thần kinh thị giác</b> (giảm thị lực, rối loạn phân biệt màu <b>đỏ – xanh lục</b>).", "• <b>S (Streptomycin):</b> <b>Độc tai (dây VIII: ù tai, điếc, chóng mặt)</b>, độc thận, sốc phản vệ → <b>CHỐNG CHỈ ĐỊNH phụ nữ có thai</b> (gây điếc bẩm sinh thai nhi!)."], "trap": "Học thuộc không sót 1 thuốc nào vì đây là câu vớt điểm kinh điển của BS. Phúc!", "source": "Tập 5 Câu 6 & Tập 6 Mục 3"}, {"id": "QD-08", "deck": "qd162", "tag": "Vi sinh Lao • AFB vs Xpert", "badge": "Red Flag #1–3", "difficulty": "Cơ bản", "question": "So sánh độ nhạy, giới hạn phát hiện (LOD) và vai trò của AFB trực tiếp vs GeneXpert MTB/RIF vs Xpert Ultra? Kỹ thuật nào dùng để THEO DÕI điều trị?", "hint": "AFB ≥10.000 VK/mL (theo dõi tháng 2, 5, 6); Xpert bắt DNA chết nên KHÔNG dùng theo dõi điều trị!", "answer": ["• <b>AFB trực tiếp:</b> LOD ≥ <b>10.000 VK/mL</b>, Se 50–60%, Sp 98–99% (2 mẫu cách ≥ 2h). Không phân biệt được MTB vs NTM. <b>Dùng để theo dõi đáp ứng điều trị (cuối tháng 2, 5, 6)!</b>", "• <b>Xpert MTB/RIF:</b> Gen đích <i>rpoB</i>, Se 84,7%, Sp 98,4% (~2h). <b>KHÔNG dùng theo dõi điều trị</b> vì bắt cả DNA vi khuẩn đã chết!", "• <b>Xpert Ultra:</b> Gen đích <i>rpoB, IS6110, IS1081</i>, Se <b>90,9%</b> (trên mẫu soi AFB âm Se tới <b>77,5%</b>!).", "• <b>AFB (−) nhưng Xpert (+):</b> Phân loại là <b>Lao phổi CÓ bằng chứng vi khuẩn (ICD A15.3)</b> — KHÔNG gọi là A16!"], "trap": "3 lỗi đánh rớt ngay: (1) AFB âm ×2 đã loại trừ lao; (2) gọi AFB(−)/Xpert(+) là A16; (3) cho làm Xpert để theo dõi đáp ứng điều trị!", "source": "Tập 5 Red Flags & Tập 6 Mục 6"}, {"id": "QD-09", "deck": "qd162", "tag": "QĐ 162 • Xpert Ultra Trace", "badge": "Bẫy GK Câu 9", "difficulty": "Cao", "question": "BN nam 50t, HIV (−), tiền sử điều trị lao cách 14 tháng, XQ chỉ còn sẹo đỉnh (P), AFB âm ×2, nhưng Xpert Ultra trả kết quả mức 'Vết' (Trace). Em xử trí thế nào?", "hint": "Tiền sử ĐT lao < 5 năm + Ultra 'Vết' → có thể là DNA VK chết → không chẩn đoán tái phát ngay!", "answer": ["• <b>Theo Sơ đồ 5 QĐ 162:</b> Bệnh nhân có tiền sử điều trị lao <b>trong vòng 5 năm</b> + Xpert Ultra mức <b>'Vết' (Trace)</b> → <b>KHÔNG chẩn đoán lao tái phát ngay!</b> (vì nguy cơ dương giả do DNA vi khuẩn chết tồn dư).", "• <b>Xử trí:</b> Đánh giá lại lâm sàng – X-quang, <b>nuôi cấy MGIT + kháng sinh đồ</b>, hội chẩn và tìm nguyên nhân khác.", "• <i>Ngoại lệ:</i> Ở <b>trẻ em, người nhiễm HIV, hoặc bệnh phẩm ngoài phổi</b>, kết quả Trace được xem là bằng chứng gợi ý mạnh → đánh giá nguy cơ kháng thuốc và điều trị."], "trap": "Đừng tự động điều trị lại phác đồ lao ngay khi thấy 'Trace' ở người mới trị lao < 5 năm!", "source": "Tập 5 Câu 9 GK & Tập 6 Mục 6"}, {"id": "QD-10", "deck": "qd162", "tag": "Vi sinh • LPA hàng 1 & 2", "badge": "Đọc kết quả gen", "difficulty": "Trung bình", "question": "LPA hàng 1 và LPA hàng 2 khảo sát những gen nào? Đột biến inhA đơn độc khác gì katG đơn độc, và nếu có cả hai (katG + inhA) thì ảnh hưởng phác đồ nào?", "hint": "H1: rpoB, inhA, katG; H2: gyrA/B, rrs/eis; inhA kháng H thấp + kháng chéo Eto/Pto.", "answer": ["• <b>LPA hàng 1:</b> Khảo sát <b><code>rpoB</code></b> (kháng R), <b><code>katG</code></b> (kháng H nồng độ cao), <b><code>inhA</code></b> (kháng H nồng độ thấp + <b>kháng chéo Ethionamide/Prothionamide</b>).", "• <b>LPA hàng 2:</b> Khảo sát <b><code>gyrA / gyrB</code></b> (kháng Fluoroquinolone) và <b><code>rrs / eis</code></b> (kháng thuốc tiêm Aminoglycoside).", "• <b>Khi có cả <code>katG + inhA</code>:</b> <b>Loại khỏi phác đồ ngắn hạn C1a / C2a</b> (vì mất cả H liều cao lẫn Pto)."], "trap": "Nhớ cơ chế kháng chéo kinh điển: đột biến inhA → kháng luôn Prothionamide (Pto)!", "source": "Tập 6 — Mục 6"}, {"id": "QD-11", "deck": "qd162", "tag": "Vi sinh • LF-LAM", "badge": "HIV/AIDS", "difficulty": "Trung bình", "question": "Xét nghiệm LF-LAM nước tiểu có kết quả trong bao lâu và chỉ định cho những nhóm bệnh nhân HIV nào theo QĐ 162?", "hint": "25 phút (POC); HIV có TC lao HOẶC bệnh nặng (NT>30, T>39, M>120, nằm) HOẶC nội trú CD4<200 / ngoại trú CD4<100.", "answer": ["• <b>Thời gian trả kết quả:</b> <b>25 phút</b> (xét nghiệm nhanh tại chỗ tìm kháng nguyên LAM trong nước tiểu).", "• <b>Chỉ định trên người nhiễm HIV:</b>", "1. Có <b>triệu chứng nghi lao</b> (bất kể CD4).", "2. Có <b>dấu hiệu bệnh nặng</b> (NT > 30, T > 39°C, M > 120, không tự đi lại được).", "3. <b>Nội trú:</b> <b>CD4 < 200</b> tế bào/µL (kể cả không có triệu chứng).", "4. <b>Ngoại trú:</b> <b>CD4 < 100</b> tế bào/µL hoặc HIV giai đoạn lâm sàng 3–4."], "trap": "LF-LAM KHÔNG dùng cho người âm tính với HIV vì độ nhạy rất thấp!", "source": "Tập 6 — Mục 6"}, {"id": "QD-12", "deck": "qd162", "tag": "HIV + Lao • Tương tác ARV", "badge": "Red Flag #6–7", "difficulty": "Cao", "question": "Khi BN HIV dùng thuốc lao có Rifampicin (A1 / 3HR): (1) Thuốc ARV nào phải tăng liều gấp đôi? (2) Thời điểm khởi trị ARV ở Lao phổi vs Lao màng não? (3) Đang dùng PI (LPV/r) thì chọn phác đồ TPT nào?", "hint": "DTG 50 mg × 2; ARV sau 2 tuần (LMN trì hoãn 4–8 tuần); PI chỉ dùng 6H/9H.", "answer": ["1. <b>Tăng liều gấp đôi:</b> <b><code>Dolutegravir (DTG)</code></b> (50 mg → <b>50 mg × 2 lần/ngày</b> do Rifampicin cảm ứng chuyển hóa giảm ~50% nồng độ DTG).", "2. <b>Thời điểm khởi trị ARV:</b> Lao phổi/ngoài phổi khác → sau <b>2 tuần</b> điều trị lao (mọi mức CD4). <b>Lao màng não</b> → cân nhắc <b>trì hoãn 4–8 tuần</b> để giảm nguy cơ <b>IRIS hệ TKTW</b> gây tử vong.", "3. <b>TPT khi đang dùng ức chế Protease (<code>LPV/r</code>):</b> Chỉ chọn <b><code>6H</code> hoặc <code>9H</code></b> (+ B6); <b>CHỐNG CHỈ ĐỊNH <code>3HP, 3HR, 4R</code></b>!"], "trap": "Kê 3HP/3HR/4R cho BN HIV đang uống LPV/r làm tụt nồng độ ARV gây thất bại điều trị HIV ngay!", "source": "Tập 5 Câu 4, 7, 15 GK & Tập 6 Mục 7"}, {"id": "QD-13", "deck": "qd162", "tag": "QĐ 162 • Trẻ tiếp xúc nguồn lây", "badge": "Câu 6 GK", "difficulty": "Cơ bản", "question": "Bé trai 3 tuổi sống chung ông nội mới chẩn đoán lao phổi AFB (+). Hiện bé khỏe mạnh, không triệu chứng, X-quang ngực bình thường. Em xử trí gì?", "hint": "Trẻ < 5 tuổi tiếp xúc hộ gia đình đã loại trừ lao hoạt động → Điều trị lao tiềm ẩn (TPT).", "answer": ["• <b>Xử trí:</b> Chỉ định <b>điều trị lao tiềm ẩn (TPT)</b> ngay sau khi đã loại trừ lao hoạt động (không cần chờ TST/IGRA ở trẻ < 5 tuổi!).", "• <b>Các phác đồ TPT cho trẻ:</b> <code>6H</code> (Isoniazid 6 tháng), <code>3HR</code> (Rifampicin + Isoniazid 3 tháng), hoặc <code>3HP</code> (nếu ≥ 2 tuổi)."], "trap": "Đừng trả lời 'chỉ theo dõi không làm gì' hoặc 'kê ngay phác đồ A2 6 tháng' khi trẻ hoàn toàn bình thường!", "source": "Tập 5 — Câu 6 GK"}, {"id": "QD-14", "deck": "qd162", "tag": "QĐ 162 • Theo dõi & Thất bại", "badge": "Hỏi vấn đáp", "difficulty": "Trung bình", "question": "Lịch xét nghiệm AFB theo dõi phác đồ A1 ở những mốc nào? Khi nào nghi ngờ thất bại điều trị và phải làm xét nghiệm gì ngay trước khi đổi phác đồ?", "hint": "Cuối tháng 2, 5, 6; AFB (+) ở tháng 5 hoặc 6 → Xpert + cấy + KSĐ ngay.", "answer": ["• <b>Lịch soi AFB theo dõi (phác đồ A1 — 6 tháng):</b> Cuối <b>tháng 2</b>, cuối <b>tháng 5</b>, và cuối <b>tháng 6</b>.", "• <b>Nghi thất bại điều trị:</b> Khi <b>AFB vẫn còn (+) ở tháng 5 hoặc tháng 6</b> (hoặc diễn tiến lâm sàng–XQ xấu đi rõ).", "• <b>Xử trí bắt buộc:</b> Làm ngay <b>Xpert MTB/RIF + Nuôi cấy MGIT + Kháng sinh đồ (LPA hàng 1–2)</b> để phát hiện lao kháng thuốc trước khi đổi phác đồ!"], "trap": "Không bao giờ tự ý 'kéo dài thêm thuốc hàng 1' hoặc 'thêm 1 thuốc đơn độc' vào phác đồ đang thất bại (quy tắc thêm ≥ 2–3 thuốc nhạy mới!).", "source": "Tập 5 Bảng 1.2 Câu 12"}, {"id": "QD-15", "deck": "qd162", "tag": "QĐ 162 • Xơ gan & Lao", "badge": "Câu 1 GK", "difficulty": "Cao", "question": "Chiến lược chọn phác đồ lao cho bệnh nhân Xơ gan mạn tính theo thang điểm Child-Pugh (Child A/B ≤ 7 vs Child C ≥ 11)?", "hint": "Child ≤ 7: loại bỏ Z (2HRE/7HR); Child C nặng ≥ 11: cân nhắc phác đồ không độc gan (S/Am + E + FQ).", "answer": ["• <b>Bệnh gan mạn ổn định / Child-Pugh ≤ 7:</b> Ưu tiên <b>loại bỏ Pyrazinamid (Z)</b> (thuốc độc gan nặng nhất) → dùng <b><code>2HRE / 7HR</code></b> (9 tháng) hoặc giữ 2 thuốc độc gan tối đa, theo dõi sát men gan.", "• <b>Xơ gan mất bù nặng (Child-Pugh ≥ 11):</b> Cân nhắc phác đồ <b>không chứa thuốc độc gan</b> (<b><code>S/Am + E + FQ</code></b>, hoặc chỉ giữ 1 thuốc độc gan nếu bắt buộc), hội chẩn chuyên khoa.", "• <b>Nguyên tắc:</b> Không trì hoãn điều trị khi lao phổi đang hoạt động Xpert (+), và không dùng phác đồ 18–24 tháng nếu còn dùng được R/H!"], "trap": "Nhớ thuộc lòng ngưỡng Child-Pugh: Bili > 3 mg/dL (~51 µmol/L) = 3đ, Alb < 28 g/L = 3đ, INR > 2,2 = 3đ.", "source": "Tập 5 — Đề GK 2026 Câu 1"}, {"id": "QD-16", "deck": "qd162", "tag": "Vi sinh • Nuôi cấy LJ vs MGIT", "badge": "Tiêu chuẩn vàng", "difficulty": "Cơ bản", "question": "Giới hạn phát hiện, thời gian mọc và vai trò của nuôi cấy MGIT (lỏng) vs Lowenstein-Jensen (đặc)? Thời gian làm kháng sinh đồ?", "hint": "LOD > 100 VK/mL; MGIT 2–3 tuần, LJ 3–4 tuần; KSĐ SIRE 4–13 ngày, PZA 4–21 ngày.", "answer": ["• <b>LOD:</b> <b>> 100 vi khuẩn/mL</b> (nhạy hơn AFB 100 lần).", "• <b>Thời gian mọc:</b> <b>MGIT (môi trường lỏng): 2–3 tuần</b>; <b>LJ (môi trường đặc): 3–4 tuần</b>.", "• <b>Vai trò (Tiêu chuẩn vàng):</b> Phân lập vi khuẩn sống, <b>phân biệt MTB vs NTM</b> (test MPT64), và làm <b>Kháng sinh đồ (KSĐ)</b>.", "• <b>Thời gian KSĐ MGIT:</b> SIRE / H2 mất <b>4–13 ngày</b>; PZA mất <b>4–21 ngày</b>."], "trap": "Lưu ý mô bệnh học (u hạt, hoại tử bã đậu, tế bào Langhans) KHÔNG phân biệt được MTB với NTM — chỉ nuôi cấy/sinh học phân tử mới phân biệt được!", "source": "Tập 6 — Mục 6"}, {"id": "QD-17", "deck": "qd162", "tag": "Quy đổi đơn vị CLS", "badge": "Bẫy đọc XN", "difficulty": "Cơ bản", "question": "Đọc nhanh các hệ số quy đổi đơn vị hay gặp trong bệnh án BV PNT: Bilirubin (mg/dL ↔ µmol/L), Glucose (mmol/L ↔ mg/dL), AST/ALT ULN (Nam/Nữ), và phân biệt 2 chữ 'PCT'?", "hint": "Bili ×17; Glu ×18; AST/ALT Nam ≤35, Nữ ≤25; PCT = Procalcitonin vs Plateletcrit.", "answer": ["• <b>Bilirubin:</b> <code>1 mg/dL = 17 µmol/L</code> (BT: 5–21 µmol/L; vàng da rõ > 42,5 µmol/L; nặng > 250 µmol/L).", "• <b>Glucose:</b> <code>1 mmol/L = 18 mg/dL</code> (DNT thấp < 45 mg/dL = <b>2,5 mmol/L</b>).", "• <b>ULN AST/ALT:</b> <b>Nam ≤ 35 U/L</b>, <b>Nữ ≤ 25 U/L</b>.", "• <b>Hai chữ 'PCT':</b> Trên CTM là <b>Plateletcrit</b> (thể tích khối tiểu cầu, BT ~0,15–0,35% hay 1,5–3,5 mL/L); trên Sinh hóa là <b>Procalcitonin</b> (> 0,5 ng/mL = nhiễm khuẩn!)."], "trap": "Sinh viên đi trực rất hay nhầm Plateletcrit = 2,0 mL/L trên CTM thành Procalcitonin = 2,0 ng/mL rồi chẩn đoán nhầm Sepsis!", "source": "Tập 6 — Mục 7 & Chuyên đề 1"}, {"id": "QD-18", "deck": "qd162", "tag": "Viêm phổi & Lao • Bẫy FQ", "badge": "Red Flag #13", "difficulty": "Cơ bản", "question": "Tại sao KHÔNG được dùng Fluoroquinolone hô hấp (Levofloxacin / Moxifloxacin) đơn độc để điều trị Viêm phổi cộng đồng khi CHƯA loại trừ lao phổi?", "hint": "FQ diệt MTB mạnh → che lấp triệu chứng tạm thời + tạo chủng lao kháng FQ (tiền siêu kháng Pre-XDR)!", "answer": ["1. <b>Che lấp triệu chứng & chậm chẩn đoán:</b> FQ có hoạt tính diệt vi khuẩn lao rất mạnh → BN hết sốt, giảm ho giả tạo vài ngày rồi tái phát nặng hơn.", "2. <b>Nguy cơ cực lớn gây lao kháng FQ (Pre-XDR):</b> Dùng đơn trị liệu FQ trong 5–10 ngày dễ chọn lọc đột biến <i>gyrA/gyrB</i>, làm mất vũ khí chủ lực điều trị lao đa kháng!"], "trap": "Điều trị CAP nghi đồng mắc lao luôn ưu tiên Beta-lactam (Ceftriaxone / Amox-Clav) ± Macrolide, tuyệt đối tránh FQ đơn độc!", "source": "Tập 5 Red Flag #13"}, {"id": "QD-19", "deck": "qd162", "tag": "QĐ 162 • Phác đồ thay thế", "badge": "Khi bỏ 1 thuốc", "difficulty": "Cao", "question": "Khi bệnh nhân bị chống chỉ định / không dung nạp vĩnh viễn từng thuốc lao hàng 1 (bỏ R, bỏ H, bỏ Z, hoặc bỏ cả R+H) → Chuyển sang phác đồ thay thế nào?", "hint": "Bỏ R: 2SHE/10HE; Bỏ H: 9RZE; Bỏ Z: 2RHE/7RH; Bỏ R+H: S+E+FQ (18–24 tháng).", "answer": ["• <b>Bỏ R (Rifampicin):</b> <code>2SHE / 10HE</code> (12 tháng) — hoặc phác đồ kháng R nếu cần.", "• <b>Bỏ H (Isoniazid):</b> <code>9RZE</code> (9 tháng) — hoặc <code>6RZE-Lfx</code>.", "• <b>Bỏ Z (Pyrazinamid):</b> <code>2RHE / 7RH</code> (9 tháng).", "• <b>Bỏ cả R + H:</b> <code>S + E + FQ</code> (kéo dài 18–24 tháng)."], "trap": "Nhớ quy tắc kéo dài thời gian: mất Z → kéo lên 9 tháng; mất R → kéo lên 12 tháng; mất cả R+H → 18–24 tháng!", "source": "Tập 6 — Mục 3"}, {"id": "QD-20", "deck": "qd162", "tag": "Lao & Đái tháo đường", "badge": "Thực hành khoa phòng", "difficulty": "Trung bình", "question": "Khi bệnh nhân Lao phổi có đồng mắc Đái tháo đường (ĐTĐ), cần lưu ý 3 điểm gì về đường huyết, thuốc lao và Vitamin B6?", "hint": "Rifampicin giảm tác dụng thuốc hạ đường uống (ưu tiên Insulin nếu kiểm soát kém), tăng nguy cơ viêm TK ngoại biên (bổ sung B6), nguy cơ thất bại/tái phát cao.", "answer": ["1. <b>Tương tác Rifampicin:</b> R cảm ứng CYP làm giảm tác dụng nhóm Sulfonylurea / Thiazolidinedione → nếu đường huyết khó kiểm soát, ưu tiên chuyển sang <b>Insulin</b> hoặc <b>Metformin</b> (chỉnh liều sát).", "2. <b>Bổ sung <code>Vitamin B6</code> (25–50 mg/ngày):</b> Bắt buộc để dự phòng viêm thần kinh ngoại biên do cộng hưởng ĐTĐ + Isoniazid.", "3. <b>Tiên lượng & theo dõi:</b> ĐTĐ làm chậm âm hóa đàm, tăng nguy cơ thất bại/tái phát → kiểm soát HbA1c chặt và theo dõi sát AFB tháng 2, 5, 6."], "trap": "Nếu BN có dùng Corticoid (LMN, lao màng tim) trên nền ĐTĐ, đường huyết tăng vọt rất mạnh → phải thử đường huyết mao mạch nhiều lần/ngày và chỉnh Insulin!", "source": "Tập 4 Mẫu 1 & Chuyên đề 4"}, {"id": "QD-21", "deck": "qd162", "tag": "Dịch tễ • Tầm soát vs Chẩn đoán", "badge": "Câu hỏi BS. Thắng", "difficulty": "Cơ bản", "question": "Phân biệt Độ nhạy (Sensitivity) và Độ đặc hiệu (Specificity)? Xét nghiệm TẦM SOÁT và xét nghiệm CHẨN ĐOÁN XÁC ĐỊNH ưu tiên chỉ số nào?", "hint": "Tầm soát → Độ nhạy cao (tránh bỏ sót); Chẩn đoán xác định → Độ đặc hiệu cao (tránh dương giả).", "answer": ["• <b>Độ nhạy (Sensitivity):</b> Khả năng phát hiện đúng người CÓ bệnh (tránh âm tính giả) → <b>Tầm soát ưu tiên Độ nhạy cao</b> (bắt hết ca nghi ngờ, VD: X-quang ngực, sàng lọc triệu chứng).", "• <b>Độ đặc hiệu (Specificity):</b> Khả năng loại trừ đúng người KHÔNG bệnh (tránh dương tính giả) → <b>Chẩn đoán xác định ưu tiên Độ đặc hiệu cao</b> (VD: Xpert MTB/RIF, nuôi cấy MGIT)."], "trap": "Đừng lẫn lộn 2 khái niệm này khi BS. Thắng hỏi lý thuyết đầu buổi!", "source": "Tập 5 — Bảng 1.2 Câu 9"}, {"id": "QD-22", "deck": "qd162", "tag": "Tư duy 4 bước phòng thi", "badge": "Phản xạ chung", "difficulty": "Cơ bản", "question": "Khi bốc bất kỳ bệnh án/tình huống lâm sàng nào trong phòng thi, trình tự 4 bước tư duy chuẩn để không bao giờ sót ý là gì?", "hint": "B1 Cấp cứu → B2 Chẩn đoán 2 vế → B3 Vi sinh & Loại trừ → B4 Điều trị chuẩn QĐ 162.", "answer": ["• <b>Bước 1 (Hành chính & Cấp cứu):</b> Sinh hiệu ổn chưa? Có suy hô hấp, chèn ép tim, TKMP áp lực, ho ra máu nặng, phù não/hôn mê không?", "• <b>Bước 2 (Chẩn đoán 2 vế):</b> Bệnh chính (thể, mức độ, biến chứng) <b>/</b> Bệnh đồng mắc (HIV, ĐTĐ, xơ gan, viêm phổi, K phổi).", "• <b>Bước 3 (Vi sinh & Loại trừ):</b> Đủ AFB, Xpert, MGIT, XQ, Light/DNT, bilan gan–thận, HIV chưa?", "• <b>Bước 4 (Điều trị chuẩn QĐ 162):</b> Đúng phác đồ + đúng liều mg/kg theo cân nặng + đúng thuốc hỗ trợ (B6/steroid/KS/ODL) + lịch theo dõi!"], "trap": "Luôn trả lời THẲNG vào kết luận chính trước rồi mới giải thích ngắn gọn bằng con số — không nói vòng vo!", "source": "Tập 6 — Khung tư duy 4 bước"}, {"id": "ADR-01", "deck": "adr_eptb", "tag": "DILI • Ngưỡng ngưng thuốc", "badge": "Câu 18 GK", "difficulty": "Cơ bản", "question": "Nêu chính xác 3 ngưỡng bắt buộc NGỪNG tạm thời thuốc lao độc gan (R, H, Z) do viêm gan do thuốc (DILI)? Nếu bệnh nhân lao nặng không thể ngưng thuốc lao hoàn toàn thì dùng phác đồ cầu nối nào?", "hint": "> 5× ULN không TC; > 3× ULN có TC; Vàng da / Bili > 3 mg/dL; cầu nối S/Am + E + FQ.", "answer": ["<b>3 ngưỡng NGỪNG thuốc độc gan (R, H, Z):</b>", "1. <b>AST/ALT > 5× ULN</b> (dù không triệu chứng).", "2. <b>AST/ALT > 3× ULN kèm triệu chứng viêm gan</b> (mệt, chán ăn, buồn nôn, đau HSP, vàng da).", "3. <b>Vàng da lâm sàng hoặc Bilirubin > 3 mg/dL (~51 µmol/L)</b>.", "• <b>Phác đồ cầu nối (nếu lao nặng/LMN/suy hô hấp không thể ngưng hẳn):</b> Dùng phác đồ không độc gan <b><code>Streptomycin (hoặc Amikacin) + Ethambutol + Fluoroquinolone (Lfx/Mfx)</code></b>."], "trap": "Luôn loại trừ các nguyên nhân viêm gan khác (HBsAg, Anti-HCV, HAV, rượu, thuốc nam/Paracetamol) và theo dõi INR, Bilirubin (> 250 µmol/L = suy gan rất nặng!).", "source": "Tập 5 Câu 18 GK & Tập 6 Mục 3"}, {"id": "ADR-02", "deck": "adr_eptb", "tag": "DILI • Thử lại thuốc", "badge": "So sánh QĐ 162 vs Ứ mật", "difficulty": "Cao", "question": "Sau khi men gan về < 2× ULN và hết vàng da, khoảng cách thêm mỗi thuốc là bao lâu? Khi nào thử theo thứ tự R → H → Z và khi nào thử H → Z → R?", "hint": "Mỗi 3–7 ngày (kiểm men gan trước khi thêm); DILI chung = R → H → Z; Ứ mật (Bili TT cao) = H → Z → R.", "answer": ["• <b>Khoảng cách thêm thuốc:</b> Mỗi <b>3–7 ngày</b> (bắt buộc kiểm tra AST/ALT/Bilirubin ổn định trước khi thêm thuốc tiếp theo; giữ nền <code>Ethambutol</code>).", "• <b>Thứ tự chuẩn QĐ 162 (DILI hủy tế bào chung):</b> <b><code>R → H → Z</code></b> (thử R + E trước → thêm H → cuối cùng Z vì Z độc gan nhất).", "• <b>Thứ tự ngoại lệ (Kiểu ứ mật / Bilirubin TT tăng cao nghi do R — đề BS. Phúc):</b> <b><code>H → Z → R</code></b> (đưa Rifampicin xuống cuối!)."], "trap": "Nắm rõ cả hai thứ tự để ghi đúng theo bối cảnh đề thi (đề lý thuyết chung → R → H → Z; đề ca vàng da ứ mật Bili TT cao → H → Z → R)!", "source": "Tập 4 Mẫu 8 & Tập 5 Câu 5, 14"}, {"id": "ADR-03", "deck": "adr_eptb", "tag": "Dị ứng da • Test kích thích", "badge": "Red Flag #14", "difficulty": "Cao", "question": "Quy trình test kích thích (4 mức liều) khi dị ứng da do thuốc lao vừa–nặng? Nêu 5 CHỐNG CHỈ ĐỊNH tuyệt đối không được test kích thích / giảm mẫn cảm?", "hint": "1/100 → 1/10 → 1/2 → 1/1; CCĐ: SJS, TEN, DRESS, AGEP, Phản vệ ≥ độ II.", "answer": ["• <b>Test kích thích 4 ngày (tăng liều dần):</b> <b><code>1/100 → 1/10 → 1/2 → 1/1</code></b> liều chuẩn (thứ tự thường thử thuốc ít gây dị ứng trước; nhóm hay gây dị ứng: S > R > E > Z > H).", "• <b>5 CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI test kích thích / giảm mẫn cảm:</b> <b><code>SJS</code></b>, <b><code>TEN</code></b>, <b><code>DRESS</code></b>, <b><code>AGEP</code></b>, và <b><code>Phản vệ ≥ độ II</code></b>.", "• <b>Lưu ý lúc thử:</b> Tránh dùng Corticoid / kháng Histamin liều cao song song vì sẽ <b>che lấp triệu chứng dị ứng</b>!"], "trap": "Nếu bệnh nhân VỪA nghi viêm gan (DILI) VỪA nghi dị ứng da không thuộc SCAR → áp dụng nguyên tắc: 'Thứ tự của Gan + Mức liều tăng dần của Da'!", "source": "Tập 6 Mục 3 & Tập 5 Bảng 1.3"}, {"id": "ADR-04", "deck": "adr_eptb", "tag": "Lao màng não • Phân độ MRC", "badge": "Thang điểm LMN", "difficulty": "Cơ bản", "question": "Nêu phân độ nặng Lao màng não theo MRC (British Medical Research Council — Độ I, II, III) dựa trên thang điểm Glasgow (GCS) và dấu thần kinh khu trú?", "hint": "Độ I: GCS 15 không dấu TK; Độ II: GCS 11–14 hoặc GCS 15 có dấu TK; Độ III: GCS ≤ 10.", "answer": ["• <b>MRC Độ I:</b> <b>GCS = 15</b> và <b>KHÔNG</b> có dấu thần kinh khu trú.", "• <b>MRC Độ II:</b> <b>GCS 11–14</b> (có hoặc không dấu TK khu trú) <b>HOẶC</b> <b>GCS = 15 nhưng CÓ dấu thần kinh khu trú</b> (liệt dây TK sọ, yếu nửa người...).", "• <b>MRC Độ III:</b> <b>GCS ≤ 10</b> (hôn mê nặng, tiên lượng tử vong/di chứng rất cao)."], "trap": "Đừng xếp nhầm BN tỉnh táo GCS 15 nhưng bị lé mắt (liệt dây VI) vào Độ I — có dấu TK khu trú là phải xếp ngay MRC Độ II!", "source": "Chuyên đề 2 — Bảng 2.0"}, {"id": "ADR-05", "deck": "adr_eptb", "tag": "Lao màng não • Marais", "badge": "Thang điểm QĐ 162", "difficulty": "Cao", "question": "Thang điểm chẩn đoán Lao màng não Marais (QĐ 162) gồm 4 nhóm tiêu chuẩn nào và ngưỡng điểm để kết luận 'Chắc chắn', 'Nhiều khả năng' và 'Có thể'?", "hint": "Lâm sàng (max 6), DNT (max 4), Hình ảnh não (max 6), Lao ngoài TKTW (max 4); ≥ 12 (có hình ảnh) hoặc ≥ 10 (không hình ảnh) = Nhiều khả năng.", "answer": ["<b>4 nhóm tiêu chuẩn Marais (Tổng tối đa 20 điểm):</b>", "1. <b>Lâm sàng (tối đa 6đ):</b> Triệu chứng > 5 ngày (4đ), triệu chứng toàn thân lao (2đ), tiếp xúc lao (2đ), dấu TK khu trú (1đ), liệt dây sọ (1đ), rối loạn tri giác (1đ).", "2. <b>Dịch não tủy (tối đa 4đ):</b> Dịch trong (1đ), BC 10–500 (1đ), Lym > 50% (1đ), Đạm > 1 g/L (1đ), Đường DNT/máu < 50% hoặc < 2,2 mmol/L (1đ).", "3. <b>Hình ảnh học não (tối đa 6đ):</b> Não úng thủy (1đ), tăng bắt thuốc màng não nền (2đ), u lao (2đ), nhồi máu não (1đ), tăng đậm độ nền sọ trước tiêm (2đ).", "4. <b>Bằng chứng lao ngoài TKTW (tối đa 4đ):</b> XQ phổi gợi ý lao (2đ), lao kê (4đ), CT/SA/MRI lao nơi khác (2đ), AFB/Xpert/cấy (+) ngoài TKTW (4đ).", "• <b>Kết luận:</b> <b>Nhiều khả năng:</b> ≥ <b>12đ</b> (có hình ảnh não) hoặc ≥ <b>10đ</b> (không có hình ảnh não); <b>Có thể:</b> 6–11đ (hoặc 6–9đ)."], "trap": "Chẩn đoán 'Chắc chắn' (Definite) chỉ cần tìm thấy AFB / Xpert / cấy MTB (+) trong DNT (hoặc mô học não–màng não) không cần cộng điểm Marais!", "source": "Chuyên đề 2 — Bảng 2.1A"}, {"id": "ADR-06", "deck": "adr_eptb", "tag": "Lao màng não • Dexamethasone", "badge": "Lịch 8 tuần", "difficulty": "Trung bình", "question": "Đọc chính xác phác đồ giảm liều Dexamethasone 8 tuần điều trị Lao màng não theo QĐ 162/2024?", "hint": "4 tuần IV (0,4 → 0,3 → 0,2 → 0,1 mg/kg) → 4 tuần uống (4 → 3 → 2 → 1 mg/ngày).", "answer": ["• <b>Giai đoạn Tiêm/truyền TM (4 tuần đầu):</b>", "  – Tuần 1: <b>0,4 mg/kg/ngày</b> IV *(đề BS. Phúc độ I chấp nhận 0,3 mg/kg)*", "  – Tuần 2: <b>0,3 mg/kg/ngày</b> IV", "  – Tuần 3: <b>0,2 mg/kg/ngày</b> IV", "  – Tuần 4: <b>0,1 mg/kg/ngày</b> IV", "• <b>Giai đoạn Uống (4 tuần sau):</b> Giảm mỗi 7 ngày: <b>4 mg → 3 mg → 2 mg → 1 mg/ngày</b> rồi ngưng."], "trap": "Dexamethasone giảm tỷ lệ tử vong rõ rệt ở LMN (bắt buộc dùng ngay từ ngày đầu, không chờ kết quả Xpert!).", "source": "Tập 4 Mẫu 2 & Chuyên đề 2 Bảng 2.1C"}, {"id": "ADR-07", "deck": "adr_eptb", "tag": "Dịch não tủy • Chống chỉ định", "badge": "Red Flag #11", "difficulty": "Trung bình", "question": "Nêu đặc điểm DNT điển hình của Lao màng não và các CHỐNG CHỈ ĐỊNH chọc dò tủy sống bắt buộc phải kiểm tra trước khi làm thủ thuật?", "hint": "Vàng chanh, BC 100–500 (Lym), Đạm 1–5 g/L, Đường < 50% máu, Cl- < 120; CCĐ: PLT<50K, INR≥2, phù gai thị/dấu TK khu trú chưa CT.", "answer": ["• <b>DNT hướng LMN:</b> Màu <b>vàng chanh/trong</b>, áp lực tăng vừa, BC <b>100–500/µL (ưu thế Lympho)</b>, Đạm <b>1–5 g/L (Pandy +)</b>, Đường <b>< 45 mg/dL (< 50% đường máu)</b>, Cl⁻ < 120 mmol/L, Lactate tăng.", "• <b>CHỐNG CHỈ ĐỊNH chọc dò DNT:</b> (1) <b>Tiểu cầu < 50 K/µL</b> hoặc <b>INR ≥ 2</b>; (2) <b>Nhiễm trùng da</b> vùng chọc L2–L5; (3) Nghi tăng ALNS / tụt não (<b>phù gai thị, dấu TK khu trú, hôn mê, co giật mới, HIV/SGMD</b>) khi <b>chưa chụp CT sọ não</b> loại trừ khối choán chỗ / lệch đường giữa!"], "trap": "ADA DNT chưa được khuyến cáo làm tiêu chuẩn chẩn đoán xác định LMN; ADA DNT thấp (vd 5,2 U/L) cũng KHÔNG loại trừ được LMN!", "source": "Tập 6 Mục 5 & Chuyên đề 2"}, {"id": "ADR-08", "deck": "adr_eptb", "tag": "Lao màng não • Hạ Na+ máu", "badge": "Cơ chế & Xử trí", "difficulty": "Trung bình", "question": "Cơ chế gây hạ Na⁺ máu ở bệnh nhân Lao màng não là gì? Cách phân biệt nhanh SIADH vs Hội chứng mất muối do não (CSW) và hướng xử trí?", "hint": "SIADH = đẳng tích/dư dịch nhẹ (hạn chế dịch); CSW = giảm thể tích/mất nước (bù dịch NaCl 0,9% + muối).", "answer": ["• <b>2 cơ chế chính:</b> <b>SIADH</b> (tiết ADH không thích hợp do viêm nền não — thường gặp nhất) và <b>CSW</b> (hội chứng mất muối do não).", "• <b>Phân biệt cốt lõi:</b> <b>SIADH</b> có <b>thể tích dịch ngoại bào bình thường/tăng nhẹ</b> (không mất nước) → xử trí <b>hạn chế dịch</b>; <b>CSW</b> có <b>giảm thể tích/mất nước, tiểu nhiều, CVP thấp</b> → xử trí <b>bù dịch NaCl 0,9% + bù muối</b> (nếu hạn chế dịch ở CSW sẽ tụt HA, nhồi máu não!).", "• <b>Hạ Na⁺ nặng (< 125 mmol/L hoặc có co giật/hôn mê):</b> Truyền chậm <b><code>NaCl 3%</code></b> (không tăng quá 8–10 mmol/L/24h tránh hủy myelin cầu não)."], "trap": "Hỏi vấn đáp: nếu chỉ nhớ SIADH là đủ qua, nhưng phân biệt thêm được SIADH vs CSW sẽ ăn trọn điểm 9–10!", "source": "Tập 5 Câu 5 & Chuyên đề 2"}, {"id": "ADR-09", "deck": "adr_eptb", "tag": "Lao màng phổi • ADA", "badge": "4 bẫy dương giả", "difficulty": "Trung bình", "question": "Ngưỡng ADA dịch màng phổi gợi ý Lao là bao nhiêu? Kể 4 nguyên nhân gây ADA tăng DƯƠNG TÍNH GIẢ (không phải lao) trên dịch tiết?", "hint": "ADA > 40 U/L; 4 bẫy: Tràn mủ màng phổi (TMMP), Lymphoma, Viêm khớp dạng thấp (RA), Ung thư phổi/trung biểu mô.", "answer": ["• <b>Ngưỡng gợi ý Lao màng phổi:</b> Dịch tiết, ưu thế Lympho (> 50%), <b><code>ADA > 40 U/L</code></b>.", "• <b>4 nguyên nhân gây ADA tăng dương tính giả:</b>", "1. <b>Tràn mủ màng phổi (TMMP) / TDMP cận viêm phức tạp</b> (nhưng ưu thế Neutrophil!).", "2. <b>Lymphoma</b> (u lympho — cũng ưu thế Lympho, rất dễ nhầm!).", "3. <b>Viêm khớp dạng thấp (RA)</b> / bệnh tự miễn.", "4. Một số trường hợp <b>ung thư phổi / u trung biểu mô</b>."], "trap": "Nhớ: AFB trực tiếp dịch màng phổi có độ nhạy cực thấp (chỉ 0–10%) vì cơ chế TDMP lao chủ yếu là phản ứng quá mẫn muộn (DTH)!", "source": "Tập 6 Mục 5 & Chuyên đề 2"}, {"id": "ADR-10", "deck": "adr_eptb", "tag": "TDMP cận viêm vs TMMP", "badge": "Phân biệt nhanh", "difficulty": "Cơ bản", "question": "Phân biệt Tràn dịch màng phổi cận viêm đơn thuần vs Tràn mủ màng phổi (TMMP) về tính chất dịch, sinh hóa và hướng điều trị?", "hint": "TMMP: mủ đục, pH < 7,2, Glucose < 60 mg/dL, LDH > 1.000 U/L → ODL + KS kỵ khí.", "answer": ["• <b>TDMP cận viêm đơn thuần:</b> Lượng ít–vừa, dịch trong/vàng nhạt, pH ≥ 7,2, Glucose > 60 mg/dL, LDH < 1.000 → Chỉ cần <b>kháng sinh viêm phổi</b> (<code>Cef 3 + Macrolide</code>), không cần đặt ODL.", "• <b>Tràn mủ màng phổi (TMMP):</b> Chọc ra <b>mủ đại thể / dịch đục hôi</b>, hoặc <b>pH < 7,2</b>, <b>Glucose < 60 mg/dL</b>, <b>LDH > 1.000 U/L</b>, Gram/cấy (+) → Bắt buộc <b>Đặt ODL màng phổi + Kháng sinh phổ rộng CÓ PHỦ KỴ KHÍ (<code>Cef 3 + Clinda/Metro</code>)</b>."], "trap": "Không viết chẩn đoán 'Tràn mủ màng phổi do lao' mà ghi 'Tràn mủ màng phổi – Lao phổi / theo dõi lao' (vì TMMP thường do bội nhiễm vi khuẩn/kỵ khí!).", "source": "Tập 5 Bảng 1.2 Câu 7 & Bảng 1.3"}, {"id": "ADR-11", "deck": "adr_eptb", "tag": "TKMP • Quy trình rút ODL", "badge": "3 mốc XQ", "difficulty": "Trung bình", "question": "Nêu quy trình từng bước để quyết định RÚT ống dẫn lưu màng phổi ở bệnh nhân Tràn khí màng phổi (và 3 mốc chụp X-quang bắt buộc)?", "hint": "Hết khó thở + hết sủi bọt khí ≥ 24h + XQ phổi nở → Kẹp thử 24h → XQ cuối vẫn nở → Rút (thì thở ra/Valsalva).", "answer": ["1. Lâm sàng hết khó thở + <b>hết sủi bọt khí trong bình dẫn lưu ≥ 24 giờ</b> + <b>XQ ngực (mốc 2) phổi nở sát thành ngực</b>.", "2. <b>Kẹp thử ODL trong 24 giờ</b> (theo dõi sát đau ngực, khó thở, SpO₂).", "3. <b>Chụp XQ ngực kiểm tra lại (mốc 3):</b> Nếu phổi vẫn nở tốt, không tái lập khí → <b>Rút ODL</b> (cho BN hít sâu rồi thở ra / làm nghiệm pháp Valsalva, buộc kín chỉ chờ ngay!).", "• <i>3 mốc XQ:</i> (1) Ngay sau đặt ODL → (2) Khi hết sủi bọt khí → (3) Sau kẹp thử 24h."], "trap": "Tuyệt đối không rút ODL khi bình vẫn còn sủi bọt khí hoặc chưa kẹp thử kiểm tra XQ!", "source": "Tập 4 Mẫu 6 & Tập 6 Mục 4"}, {"id": "ADR-12", "deck": "adr_eptb", "tag": "Cấp cứu • Ho ra máu", "badge": "Phân độ & Tư thế", "difficulty": "Cơ bản", "question": "Phân độ nặng Ho ra máu (Nhẹ / Trung bình / Nặng)? Nguyên nhân tử vong chính của ho ra máu nặng là gì và đặt bệnh nhân nằm tư thế nào?", "hint": "< 50 / 50–200 / > 200 mL/24h; tử vong do NGẠT THỞ; nằm nghiêng BÊN CHẢY MÁU.", "answer": ["• <b>Phân độ:</b> Nhẹ <b>< 50 mL/24h</b> | Trung bình <b>50–200 mL/24h</b> | Nặng <b>> 200 mL/24h</b> (hoặc gây suy hô hấp/rối loạn huyết động).", "• <b>Nguyên nhân tử vong chính:</b> <b>NGẠT THỞ</b> (máu tràn ngập phế quản làm tắc đường thở), không phải mất máu!", "• <b>Tư thế sống còn:</b> Bất động tại giường, <b>nằm nghiêng về BÊN PHỔI CHẢY MÁU</b> (để bảo vệ phổi lành không bị máu tràn sang!).", "• <b>Thuốc:</b> <code>Tranexamic acid</code> TM, thở oxy, đặt 2 đường truyền, định nhóm máu, hội chẩn nội soi/thuyên tắc ĐM phế quản (BAE)."], "trap": "Trả lời 'nằm nghiêng bên phổi lành' là sai hoàn toàn vì trọng lực sẽ kéo máu chảy ngập sang phổi lành gây ngạt thở tử vong!", "source": "Tập 4 Mẫu 5 & Tập 6 Mục 4"}, {"id": "ADR-13", "deck": "adr_eptb", "tag": "Thang điểm • CURB-65", "badge": "Bẫy SpO2 88%", "difficulty": "Cơ bản", "question": "Đọc đủ 5 tiêu chí thang điểm CURB-65 trong Viêm phổi cộng đồng và phân tầng xử trí? Nếu BN có CURB-65 = 1 điểm nhưng SpO₂ = 88% thì cho về nhà không?", "hint": "Confusion, Urea > 7, RR ≥ 30, BP < 90/≤ 60, ≥ 65 tuổi; suy hô hấp cấp = nhập viện cấp cứu bất kể CURB-65!", "answer": ["<b>5 tiêu chí CURB-65 (mỗi tiêu chí 1 điểm):</b>", "• <b>C:</b> Lú lẫn mới xuất hiện (Confusion).", "• <b>U:</b> Urea máu <b>> 7 mmol/L</b> (BUN > 19 mg/dL).", "• <b>R:</b> Nhịp thở <b>≥ 30 lần/phút</b>.", "• <b>B:</b> HATT <b>< 90 mmHg</b> hoặc HATTr <b>≤ 60 mmHg</b>.", "• <b>65:</b> Tuổi <b>≥ 65</b>.", "• <b>Phân tầng:</b> 0–1đ: ngoại trú | 2đ: nhập viện nội khoa | ≥ 3đ: cân nhắc ICU.", "• <b>Bẫy SpO₂ 88%:</b> <b>TUYỆT ĐỐI KHÔNG cho về nhà!</b> Đã có suy hô hấp cấp (SpO₂ < 90%) thì phải <b>nhập viện cấp cứu / thở oxy ngay</b> bất kể CURB-65 thấp!"], "trap": "Không máy móc chỉ nhìn điểm CURB-65 mà bỏ qua tình trạng giảm oxy máu (SpO₂) và bệnh nền nặng!", "source": "Tập 5 Bảng 1.3 & Tập 6 Mục 7"}, {"id": "ADR-14", "deck": "adr_eptb", "tag": "Thang điểm • Sepsis-3 / SOFA", "badge": "Bẫy Sepsis ẩn", "difficulty": "Cao", "question": "Chẩn đoán Sepsis theo Sepsis-3 dựa vào ngưỡng ΔSOFA nào? Nêu 6 hệ cơ quan trong thang điểm SOFA và bài học thực tế khi BN tăng Bilirubin trên nền Corticoid?", "hint": "ΔSOFA ≥ 2 điểm; 6 hệ: Hô hấp (PaO2/FiO2), Đông máu (PLT), Gan (Bili), Tim mạch (MAP/vận mạch), TKTW (GCS), Thận (Creatinin).", "answer": ["• <b>Chẩn đoán Sepsis-3:</b> Nghi nhiễm trùng + <b><code>ΔSOFA ≥ 2 điểm</code></b> so với nền.", "• <b>6 hệ cơ quan trong SOFA:</b> (1) <b>Hô hấp</b> (PaO₂/FiO₂); (2) <b>Đông máu</b> (Tiểu cầu); (3) <b>Gan</b> (Bilirubin); (4) <b>Tim mạch</b> (MAP / thuốc vận mạch); (5) <b>Thần kinh</b> (GCS); (6) <b>Thận</b> (Creatinin / nước tiểu).", "• <b>Bài học thực tế BV PNT:</b> BN có <b>PCT tăng rất cao (23,6 ng/mL)</b> đang dùng <b>Corticoid che lấp sốt</b> → đột ngột tăng <b>Bilirubin 52,7 µmol/L (= 2 điểm SOFA gan!)</b> trong khi AST/ALT bình thường → đó là <b>tổn thương gan đích do Sepsis ẩn</b>, đừng vội đổ 100% cho Rifampicin mà quên đánh kháng sinh mạnh!"], "trap": "Corticoid làm hết sốt giả tạo khiến Sepsis âm thầm gây suy đa tạng — luôn kiểm tra CRP, Procalcitonin và tính SOFA!", "source": "Chuyên đề 1 & Chuyên đề 3"}, {"id": "ADR-15", "deck": "adr_eptb", "tag": "Lao màng não • Liệt 2 chi dưới", "badge": "Câu 2 BS. Thắng", "difficulty": "Trung bình", "question": "BN nghi Lao màng não kèm yếu liệt 2 chi dưới → Em nghĩ đến 3 nguyên nhân nào và đề nghị cận lâm sàng gì để xác định?", "hint": "Lao cột sống (Pott), Viêm màng nhện tủy, Nhồi máu não/tắc mạch do LMN; MRI cột sống / sọ não.", "answer": ["1. <b>Lao cột sống (bệnh Pott):</b> Đau lưng khu trú, gù cột sống, chèn ép tủy → <b>MRI cột sống</b>.", "2. <b>Viêm màng nhện tủy (spinal arachnoiditis):</b> Bí tiểu, cầu bàng quang, mất cảm giác theo khoanh tủy → <b>MRI cột sống có tiêm thuốc cản từ</b>.", "3. <b>Nhồi máu não / viêm tắc mạch do LMN:</b> Thường kèm dấu thần kinh sọ (dây III, VI, VII) hoặc yếu nửa người → <b>MRI sọ não</b>."], "trap": "Khám bệnh nhân LMN luôn phải khám thêm cầu bàng quang, cơ lực 2 chi dưới và cảm giác theo khoanh!", "source": "Tập 5 — Bảng 1.2 Câu 2"}, {"id": "ADR-16", "deck": "adr_eptb", "tag": "Lao ngoài phổi • Thời gian phác đồ", "badge": "Thuộc lòng", "difficulty": "Cơ bản", "question": "Thể lao ngoài phổi nào điều trị 6 tháng (A1/A2) và thể lao ngoài phổi nào bắt buộc điều trị 12 tháng (B1/B2)? Thể nào có chỉ định Corticoid?", "hint": "6 tháng: màng phổi, hạch, màng bụng, tiết niệu...; 12 tháng: TKTW (LMN) & xương khớp; Corticoid: LMN và Lao màng ngoài tim.", "answer": ["• <b>Phác đồ 6 tháng (A1: <code>2HRZE/4RHE</code>):</b> Lao màng phổi, lao hạch, lao màng bụng, lao ruột, lao tiết niệu – sinh dục, lao màng ngoài tim (nhạy cảm).", "• <b>Phác đồ 12 tháng (B1: <code>2HRZE/10RHE</code>):</b> <b>Lao hệ thần kinh trung ương (LMN, u lao não)</b> và <b>Lao xương khớp (Pott)</b>.", "• <b>Chỉ định Corticoid rõ ràng trong lao:</b> <b>Lao màng não</b> (giảm tử vong) và <b>Lao màng ngoài tim</b> (giảm nguy cơ viêm màng ngoài tim co thắt)."], "trap": "Không tự ý dùng Corticoid cho lao phổi hay lao màng phổi thông thường trừ khi có chỉ định đặc biệt!", "source": "Tập 6 — Mục 1 & Chuyên đề 2"}, {"id": "ADR-17", "deck": "adr_eptb", "tag": "CLS Nhiễm khuẩn • Ngưỡng chuẩn", "badge": "Hỏi nhanh", "difficulty": "Cơ bản", "question": "Đọc nhanh các ngưỡng CRP, WBC và Procalcitonin (PCT) gợi ý nhiễm khuẩn cấp trên lâm sàng?", "hint": "CRP > 5 mg/L, WBC > 12 hoặc < 4 K/µL, PCT > 0,5 ng/mL.", "answer": ["• <b>CRP:</b> <b>> 5 mg/L</b> (nhiễm khuẩn nặng thường > 50–100 mg/L).", "• <b>WBC:</b> <b>> 12 K/µL</b> hoặc <b>< 4 K/µL</b> (ưu thế Neutrophil).", "• <b>Procalcitonin (PCT):</b> <b>> 0,5 ng/mL</b> (gợi ý nhiễm khuẩn hệ thống; > 2,0 ng/mL nguy cơ cao Sepsis/sốc nhiễm khuẩn)."], "trap": "Trong lao phổi đơn thuần không bội nhiễm, PCT thường bình thường hoặc tăng rất nhẹ (< 0,5 ng/mL); nếu PCT tăng cao phải tìm ngay viêm phổi vi khuẩn hoặc Sepsis!", "source": "Tập 5 Bảng 1.2 Câu 8 & Chuyên đề 1"}, {"id": "ADR-18", "deck": "adr_eptb", "tag": "Bột tan gây dính màng phổi", "badge": "Cấm kỵ pháp lý", "difficulty": "Trung bình", "question": "Có được dùng bột tan găng tay / phấn rơm để gây dính màng phổi không? TDMP lượng nhiều nhập viện lần đầu chưa rõ bản chất đã có chỉ định gây dính chưa?", "hint": "CẤM tuyệt đối (phải dùng bột tan y tế vô khuẩn chuyên dụng); chưa rõ bản chất → CHƯA gây dính!", "answer": ["• <b>Bột tan găng tay / phấn rơm:</b> <b>TUYỆT ĐỐI CẤM!</b> (gây ARDS, tử vong và vi phạm pháp lý — chỉ dùng bột tan y tế tinh khiết chuyên dụng đã tiệt trùng).", "• <b>Chỉ định gây dính:</b> TDMP lượng nhiều nhập viện <b>lần đầu chưa rõ bản chất → CHƯA có chỉ định gây dính</b>! Gây dính chỉ đặt ra ở <b>TDMP ác tính tái lập nhanh</b> sau khi phổi nở tốt sát thành ngực."], "trap": "Phổi không nở (trapped lung) cũng là chống chỉ định gây dính màng phổi!", "source": "Tập 5 — Bảng 1.3 Quy tắc #3"}, {"id": "ADR-19", "deck": "adr_eptb", "tag": "Lao hạch • Chẩn đoán phân biệt", "badge": "5 nhóm DDx", "difficulty": "Trung bình", "question": "Bệnh nhân có hạch cổ to kéo dài (đặc biệt trên nền HIV), ngoài Lao hạch cần chẩn đoán phân biệt với các nhóm bệnh lý nào và xét nghiệm nào là chuẩn vàng?", "hint": "Lymphoma, Di căn ung thư, Hạch viêm phản ứng/nhiễm trùng khác (NTM, nấm, giang mai...), Sarcoidosis; Sinh thiết trọn hạch / FNA + Xpert + MGIT + GPB.", "answer": ["<b>Các chẩn đoán phân biệt bắt buộc:</b>", "1. <b>Lymphoma</b> (Hodgkin / Non-Hodgkin — đặc biệt trên BN HIV!).", "2. <b>Hạch di căn ung thư</b> (ung thư phổi, vòm hầu, tuyến giáp, tiêu hóa...).", "3. <b>Nhiễm trùng khác:</b> NTM, nấm (<i>Talaromyces marneffei</i>, Histoplasma ở HIV), viêm hạch phản ứng.", "4. <b>Bệnh hệ thống:</b> Sarcoidosis, Kikuchi.", "• <b>Chuẩn chẩn đoán:</b> <b>FNA / Sinh thiết trọn hạch</b> gửi đồng thời <b>Giải phẫu bệnh + AFB + Xpert Ultra + Cấy MGIT</b>."], "trap": "Đừng chỉ gửi Giải phẫu bệnh mà quên gửi mảnh hạch tươi (trong NaCl 0,9%, KHÔNG ngâm Formol!) để làm Xpert & MGIT!", "source": "Chuyên đề 2 & Chuyên đề 3"}, {"id": "ADR-20", "deck": "adr_eptb", "tag": "Mô bệnh học Lao", "badge": "Câu 10 BS. Thắng", "difficulty": "Cơ bản", "question": "Mô tả 3 thành phần đặc trưng của nang lao trên Giải phẫu bệnh? Mô bệnh học có phân biệt được MTB và NTM không?", "hint": "U hạt (tế bào bán liên + lympho), Hoại tử bã đậu trung tâm, Tế bào khổng lồ Langhans; KHÔNG phân biệt được MTB vs NTM.", "answer": ["• <b>3 đặc điểm mô bệnh học điển hình của lao:</b>", "1. <b>U hạt</b> (tế bào dạng biểu mô / bán liên và vòng tế bào Lympho).", "2. <b>Hoại tử bã đậu</b> ở trung tâm.", "3. <b>Tế bào khổng lồ đa nhân Langhans</b>.", "• <b>Phân biệt MTB vs NTM?</b> <b>KHÔNG!</b> Cả MTB và NTM đều có thể tạo u hạt hoại tử bã đậu giống hệt nhau — phải dựa vào PCR (Xpert) hoặc nuôi cấy định danh!"], "trap": "Nấm phổi (Histoplasma, Aspergillus) hoặc Sarcoidosis (u hạt không hoại tử) cũng có thể tạo u hạt.", "source": "Tập 5 — Bảng 1.2 Câu 10"}, {"id": "ADR-21", "deck": "adr_eptb", "tag": "DNT • Đề nghị trọn bộ XN", "badge": "Mẫu 7 Tập 4", "difficulty": "Cơ bản", "question": "Khi chọc dò dịch não tủy (≥ 2–6 mL) ở bệnh nhân nghi Lao màng não (có thể kèm HIV), em đề nghị trọn bộ 4 nhóm xét nghiệm gì?", "hint": "Tế bào, Sinh hóa (+ đường máu cùng lúc), Vi sinh lao (AFB/Xpert Ultra/MGIT), Vi sinh khác (Gram/cấy + mực tàu/CrAg).", "answer": ["1. <b>Tế bào:</b> Đếm BC (Neu, Lym, Eos) + hồng cầu.", "2. <b>Sinh hóa:</b> <b>Đạm, Đường</b> (bắt buộc lấy <b>Đường máu cùng lúc</b>!), <b>Cl⁻, Lactate, Pandy</b>.", "3. <b>Vi sinh lao:</b> <b>AFB + Xpert Ultra + MGIT</b>.", "4. <b>Vi sinh khác:</b> Nhuộm Gram/cấy VK thường + <b>soi mực tàu / CrAg</b> (tìm <i>Cryptococcus</i> nếu HIV/SGMD)."], "trap": "Quên lấy Đường máu tĩnh mạch cùng thời điểm chọc dò sẽ không tính được tỷ lệ Đường DNT / Đường máu (< 50%)!", "source": "Tập 4 — Mẫu 7"}, {"id": "ADR-22", "deck": "adr_eptb", "tag": "Quy chế & Kỷ luật thi CK", "badge": "Kinh nghiệm PNT", "difficulty": "Cơ bản", "question": "Khi đi thi Cuối kỳ Lâm sàng Lao tại BV Phạm Ngọc Thạch, 3 sai lầm thủ tục/bệnh án nào dễ gây mất điểm nặng hoặc trượt oan nhất?", "hint": "Bịa/bỏ bớt XN (BS. Phúc kiểm từng trang), ghi thứ mình không chắc (BS. Đạt xoáy), thiếu cân nặng để tính liều.", "answer": ["1. <b>Bịa kết quả khám hoặc bỏ bớt xét nghiệm</b> trong hồ sơ (BS. Phúc đọc rất kỹ từng trang BA và đối chiếu trực tiếp).", "2. <b>Ghi những thứ mình không chắc chắn</b> vào Tóm tắt/Biện luận (BS. Đạt sẽ hỏi xoáy ngay chỗ đó!).", "3. <b>Quên ghi cân nặng (kg)</b> của bệnh nhân → không kiểm tra/tính được liều thuốc lao theo mg/kg.", "<i>(Mẹo thêm: Làm BA giữa kỳ thật chỉn chu để tạo ấn tượng tốt; tuyệt đối không tự ý chụp hình hồ sơ điện tử khi chưa xin phép!)</i>"], "trap": "Thi CK viết tay hoàn chỉnh bệnh án đến phần điều trị trong 2 tiếng (Ca 1 bốc 7h30, Ca 2 bốc 8h30) — cần phân bổ thời gian chặt chẽ!", "source": "Tập 4 — Phần 2 (docsreview)"}, {"id": "XQ-01", "deck": "xquang", "tag": "BS. Ân Võ Duy • Quy trình", "badge": "Đạt 8–10 điểm", "difficulty": "Cơ bản", "question": "Trình bày quy trình 5 bước đọc phim X-quang ngực chuẩn đi thi Lâm sàng Lao tại BV PNT để không bị kẹt ở mức 6–7 điểm?", "hint": "B1 Hành chính → B2 Kỹ thuật → B3 Toàn diện 30s → B4 So sánh chuỗi phim & Mô tả → B5 CĐSB + 1–3 CĐPB.", "answer": ["• <b>Bước 1 (Hành chính):</b> Tên, tuổi, khoa, ngày chụp, dấu R/L (đối chiếu đồng bộ với BA — nhầm phim rớt ngay!).", "• <b>Bước 2 (Kỹ thuật):</b> Cân đối (đường liên gai, đầu trong xương đòn) • Hít đủ sâu (<b>8–10 cung sau xương sườn</b>) • Độ cứng tia.", "• <b>Bước 3 (Đánh giá toàn diện — 30 giây):</b> Cổ, thành ngực/mô mềm, khung xương, cơ hoành, vùng bụng dưới hoành.", "• <b>Bước 4 (So sánh chuỗi phim & Mô tả):</b> Mượn <b>hết tất cả phim</b>, đánh số 1, 2, 3 theo ngày để đánh giá diễn tiến đáp ứng.", "• <b>Bước 5 (Kết luận):</b> Chẩn đoán sơ bộ + <b>bắt buộc 1–3 chẩn đoán phân biệt</b> + CLS xác định."], "trap": "Vào thi đọc thẳng tổn thương ('sợ để lâu nguội') bỏ qua B1–B2 và không nêu CĐPB → tối đa chỉ 6–7 điểm dù đọc đúng bệnh!", "source": "Tổng hợp X-quang — Chương 1"}, {"id": "XQ-02", "deck": "xquang", "tag": "BS. Ân Võ Duy • ABCDE & CTR", "badge": "Chỉ số tim", "difficulty": "Cơ bản", "question": "Hệ thống đọc nhanh ABCDE gồm những gì? Chỉ số Tim – Lồng ngực (CTR) bình thường và tim to khác nhau ra sao giữa phim PA (đứng) và phim AP (nằm)?", "hint": "Airway, Bone, Cardiac, Diaphragm, Everything else; PA ≥ 0,5 = tim to; AP > 0,6 = tim to.", "answer": ["• <b>ABCDE:</b> <b>A</b>irway (đường thở — ưu tiên số 1!) • <b>B</b>one (khung xương) • <b>C</b>ardiac (tim & trung thất) • <b>D</b>iaphragm (vòm hoành) • <b>E</b>verything else (phổi, màng phổi, mô mềm, bụng, ống dẫn lưu).", "• <b>Chỉ số CTR (đo từ bờ trong xương sườn 2 bên):</b>", "  – <b>Phim đứng sau – trước (PA):</b> Bình thường <b>< 0,5</b>; tim to khi <b>≥ 0,5</b>.", "  – <b>Phim nằm trước – sau (AP):</b> Do phóng đại bóng tim, chỉ tính tim to khi <b>> 0,6</b>."], "trap": "Phải xác định đúng phim chụp tư thế PA hay AP trước khi kết luận bệnh nhân có bóng tim to!", "source": "Tổng hợp X-quang — Bảng 1.2"}, {"id": "XQ-03", "deck": "xquang", "tag": "BS. Ân Võ Duy • Điểm mù", "badge": "Tránh sót tổn thương", "difficulty": "Cơ bản", "question": "Kể tên 4 điểm mù kinh điển trên phim X-quang ngực thẳng và lý do mỗi vùng dễ bị bỏ sót tổn thương?", "hint": "Đỉnh phổi, Rốn phổi, Sau bóng tim, Dưới vòm hoành.", "answer": ["1. <b>Đỉnh phổi hai bên:</b> Bị che bởi xương đòn, cung sườn 1–2 (và tóc dài xõa ở nữ) — nơi <b>rất hay gặp lao đỉnh phổi</b>!", "2. <b>Rốn phổi hai bên:</b> Chồng lấp mạch máu & khí phế quản → dễ sót hạch rốn phổi/trung thất hoặc u phổi trung tâm.", "3. <b>Phổi trái sau bóng tim:</b> Vùng tam giác bị bóng tim che phía trước → vẫn có thể có viêm phổi, lao, u phổi.", "4. <b>Phổi dưới cơ hoành:</b> Đáy phổi sau chồng lên bóng gan/dạ dày → dễ sót tổn thương đáy hoặc tràn dịch lượng ít."], "trap": "Trên Ca 2 thực tế của BS. Duy, sinh viên chỉ nhìn phổi phải tràn dịch mà bỏ sót vùng đậm bất thường ngay sau bóng tim trái!", "source": "Tổng hợp X-quang — Bảng 1.3"}, {"id": "XQ-04", "deck": "xquang", "tag": "BS. Ân Võ Duy • Thành ngực", "badge": "Mẹo phân biệt", "difficulty": "Trung bình", "question": "Làm sao nhận biết một bóng mờ nằm ở THÀNH NGỰC (ngoài phổi) thay vì trong nhu mô phổi trên X-quang? Khi không có CT ngực thì chụp thế nào để xác định?", "hint": "Mạch máu phổi vẫn đi xuyên qua bình thường; chụp phim tiếp tuyến.", "answer": ["• <b>Dấu hiệu nhận diện:</b> Tổn thương ở thành ngực <b>không làm thay đổi mạch máu phổi</b> — các nhánh mạch máu phổi vẫn đi xuyên qua vùng mờ đó bình thường (không bị dạt, không bị xóa).", "• <b>Kỹ thuật khi không có CT ngực:</b> Chỉ định chụp <b>phim tiếp tuyến</b> để đẩy tổn thương tách hẳn ra phía ngoài thành ngực."], "trap": "Đừng quên dành 30 giây rà từng cung xương sườn và xương đòn để không bỏ sót gãy xương!", "source": "Tổng hợp X-quang — Chương 2"}, {"id": "XQ-05", "deck": "xquang", "tag": "BS. Ân Võ Duy • TDMP", "badge": "Chiếm 1/3 đề thi", "difficulty": "Trung bình", "question": "Khi đọc phim Tràn dịch màng phổi (TDMP), nêu 2 chẩn đoán phân biệt bắt buộc và 2 kinh nghiệm lâm sàng vàng của BS. Duy gợi ý TDMP do Lao vs Ác tính?", "hint": "CĐPB: Ác tính & Dịch thấm; Lao hiếm khi tràn quá 1/2 phổi; Chọc hôm nay mai tái lập nhanh = nghĩ ác tính.", "answer": ["• <b>2 CĐPB bắt buộc (ngoài Lao):</b> (1) <b>TDMP ác tính</b> (K phổi, di căn màng phổi); (2) <b>TDMP dịch thấm</b> (giảm albumin, suy tim, xơ gan, suy thận).", "• <b>2 kinh nghiệm lâm sàng vàng:</b>", "1. TDMP do lao <b>hiếm khi tràn toàn bộ một bên phổi</b>, thường tối đa khoảng <b>phân nửa phổi</b>.", "2. Nếu chọc rút sạch dịch hôm nay mà <b>ngày hôm sau dịch tái lập nhanh trở lại</b> → <b>nghĩ nhiều đến ung thư (TDMP ác tính)</b>."], "trap": "Phân độ lượng dịch theo Oleg Mironov: ít < 1/3, trung bình 1/3–2/3, nhiều > 2/3 phế trường.", "source": "Tổng hợp X-quang — Chương 3.1"}, {"id": "XQ-06", "deck": "xquang", "tag": "BS. Ân Võ Duy • TKMP", "badge": "4 CĐPB bắt buộc", "difficulty": "Trung bình", "question": "Khi đọc phim Tràn khí màng phổi (TKMP) thi lâm sàng Lao, bắt buộc phải nêu đủ 4 nguyên nhân / chẩn đoán phân biệt nào?", "hint": "Do lao, vỡ kén khí, chấn thương, hang lao vỡ gây rò PQ–MP.", "answer": ["1. TKMP <b>nghi do lao</b>.", "2. TKMP do <b>vỡ kén khí</b> cạnh màng phổi.", "3. TKMP do <b>chấn thương</b>.", "4. TKMP do <b>hang lao vỡ gây rò phế quản – màng phổi</b>.", "<i>(Mẹo khám: Quan sát bình dẫn lưu xem khi BN thở/nói có sủi bọt khí liên tục không, và hỏi tiền sử tái phát nhiều lần.)</i>"], "trap": "Đừng chỉ ghi mỗi 'TKMP do lao' — thiếu các CĐPB này sẽ mất điểm phần biện luận!", "source": "Tổng hợp X-quang — Chương 3.2"}, {"id": "XQ-07", "deck": "xquang", "tag": "BS. Ân Võ Duy • Roussy–Remy", "badge": "Câu hỏi kinh điển", "difficulty": "Cao", "question": "Giải thích dấu hiệu Roussy–Remy phân biệt Tràn dịch – Tràn khí màng phổi (TD–TKMP) với tổn thương nhu mô có mức khí – dịch? Nêu đủ 3 CĐPB của TD–TKMP?", "hint": "Đo chiều dài mức khí–dịch trên phim Thẳng và Nghiêng: Khác nhau = màng phổi; Bằng nhau = nhu mô; 3 CĐPB: Áp xe, Kén khí bội nhiễm, Hang bội nhiễm.", "answer": ["• <b>Dấu hiệu Roussy–Remy (đo chiều dài mức khí–dịch trên phim Thẳng và Nghiêng):</b>", "  – <b>TD–TKMP (khoang màng phổi):</b> Chiều dài mức khí–dịch trên phim thẳng và phim nghiêng <b>KHÁC NHAU</b> (và tạo góc tù với thành ngực).", "  – <b>Tổn thương nhu mô (hình cầu):</b> Chiều dài mức khí–dịch trên phim thẳng và phim nghiêng <b>BẰNG NHAU</b> (góc nhọn).", "• <b>3 CĐPB bắt buộc của TD–TKMP:</b> (1) <b>Áp xe phổi</b>; (2) <b>Kén khí bội nhiễm</b>; (3) <b>Hang bội nhiễm</b>."], "trap": "Đề GK Câu 8 cũng hỏi chính xác nguyên lý 2 bình diện thẳng–nghiêng này để phân biệt áp xe phổi vs TMMP!", "source": "Tổng hợp X-quang — Bảng 3.2 & GK Câu 8"}, {"id": "XQ-08", "deck": "xquang", "tag": "BS. Ân Võ Duy • Lao kê", "badge": "Bẫy 100% hay hỏi!", "difficulty": "Cao", "question": "Câu hỏi vấn đáp kinh điển: LAO KÊ có lây qua đường hô hấp không? Nêu đủ 3 chẩn đoán phân biệt bắt buộc của Lao kê để đạt 8–10 điểm?", "hint": "PHẢI chia 2 trường hợp (đơn thuần = KHÔNG lây; kèm lao PQ/nhu mô = CÓ lây); 3 CĐPB: K dạng kê, Suy tim ứ hemosiderin (hẹp van 2 lá), Bụi phổi nghề nghiệp.", "answer": ["<b>1. Lao kê có lây không? (Trả lời thẳng Có/Không là SAI — phải chia 2 TH):</b>", "• <b>Lao kê đơn thuần</b> (tổn thương nằm trong mô kẽ, không thông đường thở) → <b>KHÔNG LÂY</b> qua đường hô hấp.", "• <b>Có kèm lao phế quản–khí quản hoặc lao nhu mô phổi</b> → <b>CÓ LÂY</b> qua đường hô hấp.", "<b>2. 3 Chẩn đoán phân biệt bắt buộc của Lao kê:</b>", "• <b>Ung thư phổi dạng kê / di căn dạng kê</b> (suy sụp nhanh, sụt 10–20 kg/tháng, nốt không đều ưu thế 1/2 dưới).", "• <b>Suy tim sung huyết ứ đọng hemosiderin</b> (hay gặp trong <b>hẹp van hai lá</b> → siêu âm tim, bóng tim to).", "• <b>Bệnh bụi phổi nghề nghiệp</b> (khai thác nghề: xi măng, khai thác đá, sản xuất/hít keo 502, keo con chó)."], "trap": "Nếu giám khảo hỏi 'Lao kê có lây không?' mà trả lời cụt lủn 'Có' hoặc 'Không' là mất điểm ngay!", "source": "Tổng hợp X-quang — Chương 4.2"}, {"id": "XQ-09", "deck": "xquang", "tag": "BS. Ân Võ Duy • Phế nang vs Mô kẽ", "badge": "Mẹo nhớ nhanh", "difficulty": "Cơ bản", "question": "Nêu 6 đặc điểm kinh điển của tổn thương phế nang và mẹo phân biệt trực quan giữa Tổn thương Phế nang vs Tổn thương Mô kẽ của BS. Ân Võ Duy?", "hint": "Khí PQ đồ, bờ không rõ, hợp lưu, theo thùy, diễn tiến nhanh, nốt phế nang; 'Cà phê sữa' vs 'Sương khói mờ nhân ảnh'.", "answer": ["• <b>6 đặc điểm tổn thương phế nang:</b> (1) <b>Khí phế quản đồ</b> (air bronchogram); (2) Bờ không rõ; (3) Tính hợp lưu; (4) Phân bố theo hệ thống (thùy/phân thùy); (5) Diễn tiến nhanh; (6) Nốt phế nang.", "• <b>Mẹo phân biệt trực quan (BS. Duy):</b>", "  – <b>Phế nang = 'Cà phê sữa':</b> Đậm rõ ràng, tương phản đậm – đen rõ (nền mờ trắng đậm + đường đen khí PQ đồ).", "  – <b>Mô kẽ = 'Ở đây sương khói mờ nhân ảnh':</b> Mờ nhạt nhòa (kính mờ, lưới–nốt, đường Kerley A, B, C)."], "trap": "Khi thấy đám mờ phế nang: CĐSB Viêm phổi cộng đồng → CĐPB Viêm phổi bệnh viện, Viêm phổi do lao, và U phổi.", "source": "Tổng hợp X-quang — Chương 4.1 & 4.3"}, {"id": "XQ-10", "deck": "xquang", "tag": "BS. Ân Võ Duy • Điểm 8–10", "badge": "Phân loại giỏi", "difficulty": "Trung bình", "question": "Kể đủ 6 di chứng lao phổi trên phim X-quang ngực (câu hỏi phân loại điểm 8–10)?", "hint": "Xẹp phổi, Hang + u nấm (Aspergilloma), Xơ xẹp co kéo, U lao/vôi hóa, Giãn phế quản, Xơ phổi tiến triển.", "answer": ["1. <b>Xẹp phổi</b> (sẹo chít hẹp/tắc lòng phế quản).", "2. <b>Tạo hang kèm u nấm (Aspergilloma)</b> (bào tử nấm phát triển trong hang tồn dư).", "3. <b>Xơ xẹp</b> (co kéo làm mất thể tích, kéo lệch khí quản/rốn phổi/trung thất về bên bệnh).", "4. <b>U lao hoặc đóng vôi hóa</b> (nhu mô hoặc hạch trung thất đóng vôi).", "5. <b>Giãn phế quản</b> (ho khạc đàm kéo dài quanh năm, thỉnh thoảng lẫn tia máu).", "6. <b>Xơ phổi tiến triển</b> (suy giảm chức năng hô hấp dần theo thời gian)."], "trap": "Khi thấy hình kéo lệch khí quản/rốn phổi về cùng bên tổn thương → nghĩ ngay Xơ xẹp (di chứng lao cũ) thay vì tràn dịch đẩy sang bên đối diện!", "source": "Tổng hợp X-quang — Chương 5"}, {"id": "XQ-11", "deck": "xquang", "tag": "BS. Ân Võ Duy • Ca 1", "badge": "Bẫy COPD giả", "difficulty": "Trung bình", "question": "Phổi (P) có tổn thương lớn mất chức năng, phổi (T) trông tăng sáng hơn bình thường → Có được vội kết luận COPD không? Phân biệt nhanh Kén khí – Hang lao – Áp xe phổi?", "hint": "Tăng thông khí bù trừ của phổi lành! Độ dày thành: Kén (rất mỏng) < Hang lao < Áp xe (dày nhất + nhiễm trùng rầm rộ).", "answer": ["• <b>Không vội đọc COPD!</b> Khi một bên phổi mất chức năng, phổi lành đối bên buộc phải <b>tăng thông khí bù trừ</b> nên trông tăng sáng hơn.", "• <b>Phân biệt Kén khí – Hang lao – Áp xe phổi:</b>", "  – <b>Kén khí:</b> Thành <b>rất mỏng</b>, hỏi phim cũ đã có sẵn; chỉ có dấu nhiễm trùng khi bội nhiễm.", "  – <b>Hang lao:</b> Thành dày hơn kén, nhiễm trùng <b>nhẹ</b> (sốt nhẹ về chiều, BC tăng nhẹ), hay ở đỉnh phổi.", "  – <b>Áp xe phổi:</b> Thành <b>dày nhất</b>, khởi phát cấp, <b>hội chứng nhiễm trùng nặng rầm rộ</b> (sốt cao, CRP cao, đàm hôi)."], "trap": "Nếu chẩn đoán u phổi phải mà thấy thêm nốt ở đáy phổi trái → phải ghi 'theo dõi di căn đối bên'!", "source": "Tổng hợp X-quang — Ca 1 (Bảng 6.1)"}, {"id": "XQ-12", "deck": "xquang", "tag": "BS. Ân Võ Duy • Ca 3", "badge": "Kỹ thuật & Vi sinh", "difficulty": "Cơ bản", "question": "Trên phim X-quang thấy hai vòm hoành nâng cao bất thường, em kiểm tra điều gì đầu tiên? Nếu bệnh nhân đã hít đủ sâu mà vẫn cao thì nghĩ 3 nguyên nhân nào?", "hint": "Đếm cung sau xương sườn (nếu chỉ 6–7 là hít chưa đủ sâu); 3 nguyên nhân: Nhão hoành, Liệt hoành, Béo phì.", "answer": ["• <b>Kiểm tra đầu tiên:</b> Đếm khoảng liên sườn / cung sau xương sườn — nếu chỉ đếm được <b>5–7 khoảng</b> nghĩa là bệnh nhân <b>hít chưa đủ sâu</b> (hoặc chụp thì thở ra).", "• <b>Nếu đã hít đủ sâu (8–10 cung sau) mà vòm hoành vẫn cao → 3 nguyên nhân:</b> (1) <b>Nhão hoành</b>; (2) <b>Liệt hoành</b>; (3) <b>Béo phì</b> (hoặc tăng áp lực ổ bụng/báng)."], "trap": "Đồng thời nhớ 2 lý do vi sinh đàm âm tính dù XQ rất điển hình lao: (1) BN khạc đàm sai cách; (2) Tổn thương chưa thông ra phế quản!", "source": "Tổng hợp X-quang — Ca 3"}, {"id": "XQ-13", "deck": "xquang", "tag": "BS. Ân Võ Duy • Ca 4", "badge": "TDMP khu trú", "difficulty": "Cao", "question": "Làm sao nhận biết một đám mờ đồng nhất ở 1/2 trên phổi phải là Tràn dịch màng phổi KHU TRÚ (ngoài nhu mô) chứ không phải Viêm phổi nhu mô, và CĐPB với gì?", "hint": "Đi từ ngoài vào đẩy ép nhu mô, ranh giới dưới sắc nét sát rãnh liên thùy; CĐPB: U màng phổi, U thành ngực.", "answer": ["• <b>Dấu hiệu ngoài nhu mô:</b> Khối mờ đồng nhất <b>đi từ thành ngực ngoài vào đẩy ép nhu mô phổi</b>, có <b>ranh giới cực kỳ sắc nét</b> sát rãnh liên thùy.", "• <b>Chẩn đoán chuẩn đi thi:</b> Theo dõi <b>Tràn dịch màng phổi khu trú</b>, phân biệt với <b>U màng phổi</b> và <b>U thành ngực</b>."], "trap": "Không gom chung phần mờ không đồng nhất ở nhu mô xung quanh vào khối dịch khu trú — phải mô tả tách bạch hai tổn thương!", "source": "Tổng hợp X-quang — Ca 4"}, {"id": "XQ-14", "deck": "xquang", "tag": "BS. Ân Võ Duy • Ca 5", "badge": "COPD + Di chứng lao", "difficulty": "Trung bình", "question": "Các dấu hiệu X-quang kinh điển của COPD và lưu ý đặc biệt khi thấy xơ xẹp thùy trên hai bên kéo cong khí quản kèm hình tròn ở đỉnh phổi?", "hint": "Vòm hoành hạ thấp/dẹt, tim nhỏ hình giọt nước, KLS giãn rộng; lưu ý hẹp khí quản dưới hạ thanh môn + CĐPB u phổi & hang lao vs kén khí.", "answer": ["• <b>Dấu hiệu COPD trên XQ:</b> Hai phế trường ứ khí tăng sáng, <b>vòm hoành hạ thấp/dẹt</b>, <b>bóng tim nhỏ (hình giọt nước)</b>, khoang liên sườn giãn rộng.", "• <b>Lưu ý khi xơ xẹp kéo cong khí quản:</b> Ghi nhận <b>chưa loại trừ hẹp khí quản dưới hạ thanh môn</b>.", "• <b>Hình tròn ở đỉnh phổi trên nền lao cũ + COPD:</b> Phân biệt giữa <b>hang lao</b> và <b>kén khí / bóng khí phế thủng</b>; nếu có khối mờ dưới đòn phải phân biệt loại trừ <b>u phổi</b>!"], "trap": "Luôn nhớ chẩn đoán phân biệt U phổi khi gặp đám mờ/khối mờ đậm ở người lớn tuổi hút thuốc lá có COPD!", "source": "Tổng hợp X-quang — Ca 5"}, {"id": "XQ-15", "deck": "xquang", "tag": "BS. Ân Võ Duy • Ca 6", "badge": "Tìm u ẩn trong TDMP", "difficulty": "Trung bình", "question": "Trên phim có đám mờ đồng nhất đáy phổi phải (TDMP), dấu hiệu X-quang nào gợi ý mạnh có một khối U phổi ẩn giấu bên trong vùng tràn dịch?", "hint": "Có một cục/khối đậm độ cao hơn nằm bên trong nền mờ dịch; so sánh phim sau khi rút dịch/điều trị.", "answer": ["• <b>Dấu hiệu gợi ý:</b> Bên trong nền mờ đồng nhất của dịch màng phổi lại nổi lên một <b>cục / khối có đậm độ cao hơn hẳn</b> (hoặc sau khi điều trị hết dịch góc sườn hoành nhọn lại thì <b>lộ rõ khối mờ vùng rốn phổi/nhu mô</b> như Ca 1!).", "• <b>Hướng xử trí:</b> Chụp <b>CT ngực có cản quang</b> sau khi rút bớt dịch + xét nghiệm <b>Cellblock</b> dịch màng phổi / nội soi phế quản."], "trap": "Luôn so sánh phim trước và sau điều trị/chọc tháo dịch — khối u phổi rất hay bị che lấp hoàn toàn bởi dịch màng phổi ở phim đầu tiên!", "source": "Tổng hợp X-quang — Ca 1 & Ca 6"}, {"id": "XQ-16", "deck": "xquang", "tag": "BS. Ân Võ Duy • Diễn tiến lao", "badge": "Sinh bệnh học XQ", "difficulty": "Cơ bản", "question": "Mô tả chuỗi diễn tiến hình ảnh học của Lao nhu mô phổi từ giai đoạn đông đặc đến hang lao và u nấm?", "hint": "Đông đặc → Hoại tử bã đậu → Ho tống bã đậu ra ngoài tạo Hang lao → Đóng vôi / Bào tử nấm xâm nhập tạo Aspergilloma.", "answer": ["1. Tổn thương phế nang <b>đông đặc</b> (ưu thế S1, S2, S6).", "2. <b>Hoại tử bã đậu</b> trung tâm.", "3. BN ho tống chất bã đậu qua phế quản ra ngoài → tạo <b>hang lao</b>.", "4. Có thể <b>đóng vôi hóa</b> (nhu mô hoặc hạch trung thất) hoặc để lại <b>u lao</b>.", "5. Hang tồn dư thông đường thở → bào tử nấm xâm nhập tạo <b>u nấm trong hang (Aspergilloma)</b>."], "trap": "Phân thùy ưu thế của lao phổi người lớn: S1, S2 (thùy trên) và S6 (đỉnh thùy dưới) do tỷ lệ thông khí/tưới máu cao giàu oxy!", "source": "Tổng hợp X-quang — Chương 4.1"}, {"id": "LC-01", "deck": "lung_cancer", "tag": "WHO Cytopathology 2024", "badge": "Ca Thứ 3!", "difficulty": "Trung bình", "question": "Hệ thống báo cáo Tế bào học phổi WHO (2024) chia kết quả chải rửa phế quản thành 5 nhóm nào? Nếu kết quả trả về 'Lành tính' hoặc 'Không điển hình' nhưng CT ngực vẫn nghi u cao thì làm gì?", "hint": "1. Không đủ tiêu chuẩn, 2. Lành tính, 3. Không điển hình, 4. Nghi ngờ ác tính, 5. Ác tính; độ nhạy chải rửa chỉ 40–70% → cần sinh thiết mô (core biopsy).", "answer": ["<b>5 nhóm WHO (2024):</b> (1) Không đủ tiêu chuẩn; (2) Lành tính; (3) Không điển hình (hay gặp do viêm lao mạn gây phản ứng tế bào!); (4) Nghi ngờ ác tính; (5) Ác tính.", "• <b>Nếu 'Lành tính' / 'Không điển hình' nhưng CT vẫn nghi cao:</b> <b>KHÔNG loại trừ ung thư!</b> (Độ nhạy chải rửa PQ chỉ <b>40–70%</b>).", "• <b>Hành động:</b> Xin làm <b>Cellblock + IHC</b> nếu còn dịch; nếu chưa ra → <b>sinh thiết mô lấy lõi (core biopsy)</b> dưới CT (u ngoại vi) hoặc nội soi sinh thiết u / EBUS-TBNA (u trung tâm/hạch)."], "trap": "Tế bào học phết lam đơn thuần thường KHÔNG đủ mô để chạy đủ bộ gen (EGFR, ALK, ROS1, NGS) và PD-L1 — bắt buộc có Cellblock đạt chuẩn hoặc Core biopsy!", "source": "Sổ tay Ung thư phổi — Chương 1"}, {"id": "LC-02", "deck": "lung_cancer", "tag": "WHO 5th Ed. • IHC", "badge": "Thuộc lòng 100%", "difficulty": "Trung bình", "question": "Đọc bộ dấu ấn Hóa mô miễn dịch (IHC) định danh 3 thể Ung thư phổi chính: Biểu mô tuyến (Adeno), Biểu mô vảy (Squamous), và Tế bào nhỏ (SCLC)?", "hint": "Adeno: TTF-1, Napsin A; Vảy: p40, CK5/6; SCLC: Syn, CgA, CD56, INSM1 + Ki-67 70–100%.", "answer": ["• <b>Biểu mô tuyến (Adenocarcinoma — ~50–60%, ngoại vi, EGFR cao ở VN):</b> <b><code>TTF-1 (+)</code>, <code>Napsin A (+)</code></b>; p40 (−), CK5/6 (−).", "• <b>Biểu mô vảy (Squamous — ~20–30%, trung tâm, hay tạo hang/ho ra máu):</b> <b><code>p40 (+)</code></b> (đặc hiệu nhất), <b><code>CK5/6 (+)</code></b>, p63 (+); TTF-1 (−).", "• <b>Tế bào nhỏ (SCLC — ~13–15%, trung tâm + hạch lớn, HC cận ung):</b> <b><code>Synaptophysin (+)</code>, <code>Chromogranin A (+)</code>, <code>CD56 (+)</code>, <code>INSM1 (+)</code></b> và <b><code>Ki-67</code> rất cao (70–100%)</b>."], "trap": "Ung thư biểu mô vảy rất hay hoại tử tạo hang ở trung tâm → cực dễ chẩn đoán nhầm là hang lao hoặc áp xe phổi!", "source": "Sổ tay Ung thư phổi — Bảng 2.1"}, {"id": "LC-03", "deck": "lung_cancer", "tag": "ESMO Pan-Asian 2024–2026", "badge": "Biomarkers", "difficulty": "Trung bình", "question": "Những dấu ấn sinh học phân tử (Biomarkers) nào BẮT BUỘC làm tối thiểu ở NSCLC (kể cả GĐ sớm mổ được)? Nếu thiếu mô thì giải pháp thay thế nhanh là gì?", "hint": "Tối thiểu: EGFR, ALK, ROS1, PD-L1 (mở rộng NGS: BRAF, MET ex14, RET, KRAS G12C, HER2, NTRK); GĐ sớm IB–IIIA: EGFR, ALK, PD-L1; thiếu mô: ctDNA.", "answer": ["• <b>Bắt buộc tối thiểu (NSCLC không vảy & vảy không/ít hút thuốc):</b> <b><code>EGFR</code></b> (del19, L858R, ex20 ins), <b><code>ALK</code></b>, <b><code>ROS1</code></b>, và <b><code>PD-L1</code></b> (TPS: <1%, 1–49%, ≥50%).", "• <b>Panel NGS mở rộng:</b> <code>BRAF V600E</code>, <code>MET ex14</code>, <code>RET</code>, <code>KRAS G12C</code>, <code>HER2</code>, <code>NTRK</code>.", "• <b>NSCLC GĐ sớm mổ được (IB–IIIA):</b> Bắt buộc làm <b><code>EGFR, ALK, PD-L1</code></b> trước khi quyết định hóa–miễn dịch tân bổ trợ!", "• <b>Khi thiếu mô:</b> Làm <b>sinh thiết lỏng (<code>ctDNA</code> máu ngoại vi)</b> — lưu ý nếu ctDNA (−) vẫn cần lấy lại mô khi có thể."], "trap": "Tại Việt Nam, tỷ lệ đột biến EGFR ở ung thư biểu mô tuyến phổi lên tới 40–50% — KHÔNG được dùng hóa–miễn dịch đại trà trước khi có kết quả EGFR/ALK!", "source": "Sổ tay Ung thư phổi — Bảng 2.2"}, {"id": "LC-04", "deck": "lung_cancer", "tag": "IASLC TNM 9 (2025)", "badge": "Cập nhật 2025!", "difficulty": "Cao", "question": "Hai thay đổi lớn nhất của phân loại TNM phiên bản 9 (2025) so với TNM 8 nằm ở thành phần nào? Và lưu ý gì khi chụp PET-CT phân giai đoạn trên nền Lao phổi?", "hint": "N2 tách thành N2a (1 trạm) & N2b (≥2 trạm); M1c tách thành M1c1 (1 cơ quan) & M1c2 (≥2 cơ quan); PET-CT dương giả FDG do lao!", "answer": ["• <b>Cập nhật 1 — <code>N2</code>:</b> Tách thành <b><code>N2a</code></b> (di căn <b>1 trạm</b> hạch trung thất cùng bên) và <b><code>N2b</code></b> (<b>≥ 2 trạm</b>). Giúp <code>T1 N2a M0</code> hạ xuống <b>GĐ IIB</b> (tăng cơ hội phẫu thuật!).", "• <b>Cập nhật 2 — <code>M1c</code>:</b> Tách thành <b><code>M1c1</code></b> (nhiều ổ di căn trong <b>1 hệ cơ quan</b>) và <b><code>M1c2</code></b> (<b>≥ 2 hệ cơ quan</b>).", "• <b>Bẫy PET-CT trên nền Lao phổi:</b> Ổ lao hoạt động và hạch viêm lao cũng <b>tăng bắt FDG rất mạnh → dương tính giả</b>! Bắt buộc xác nhận hạch trung thất bằng <b>EBUS-TBNA</b> trước khi tước cơ hội mổ của bệnh nhân."], "trap": "Đừng quên chụp MRI sọ não có cản từ trong bilan giai đoạn cho NSCLC GĐ II–IV và mọi ca SCLC!", "source": "Sổ tay Ung thư phổi — Chương 3"}, {"id": "LC-05", "deck": "lung_cancer", "tag": "NSCLC GĐ I–III • Điều trị", "badge": "ESMO 2026", "difficulty": "Cao", "question": "Chiến lược điều trị NSCLC GĐ II–III mổ được (có EGFR/ALK vs không có) và GĐ III KHÔNG mổ được (cCRT + duy trì gì)?", "hint": "Mổ được không EGFR/ALK: Hóa–Miễn dịch tân bổ trợ → mổ; Có EGFR+/ALK+: Mổ trước + Osimertinib 3 năm / Alectinib 2 năm; GĐ III không mổ: cCRT + Durvalumab 12th (hoặc Osimertinib nếu EGFR+).", "answer": ["• <b>GĐ II–IIIA/B mổ được (KHÔNG EGFR/ALK):</b> <b>Hóa – Miễn dịch tân bổ trợ/chu phẫu</b> (3–4 chu kỳ Platinum + Nivolumab/Pembrolizumab/Durvalumab) → <b>Phẫu thuật</b>.", "• <b>GĐ IB–IIIA mổ được (CÓ EGFR+ / ALK+):</b> Ưu tiên <b>Phẫu thuật trước</b> → <b><code>Osimertinib</code> bổ trợ 3 năm</b> (ADAURA, nếu EGFR+) hoặc <b><code>Alectinib</code> bổ trợ 2 năm</b> (ALINA, nếu ALK+).", "• <b>GĐ III KHÔNG mổ được:</b> <b>Hóa – Xạ trị đồng thời (cCRT 60 Gy)</b> → duy trì <b><code>Durvalumab</code> 12 tháng</b> (PACIFIC) nếu không EGFR+, hoặc duy trì <b><code>Osimertinib</code></b> (LAURA) nếu EGFR+!"], "trap": "GĐ I–II không mổ được do bệnh nền/chức năng phổi kém → Xạ trị lập thể định vị thân (SBRT/SABR)!", "source": "Sổ tay Ung thư phổi — Bảng 4.1"}, {"id": "LC-06", "deck": "lung_cancer", "tag": "NSCLC GĐ IV • Đột biến gen", "badge": "Thuốc đích TKI", "difficulty": "Trung bình", "question": "Nêu thuốc nhắm trúng đích ưu tiên Bước 1 (kèm liều chuẩn) cho NSCLC di căn có đột biến EGFR (del19/L858R) và ALK fusion?", "hint": "EGFR: Osimertinib 80 mg/ngày; ALK: Alectinib 600 mg × 2 hoặc Brigatinib 90→180 mg hoặc Lorlatinib 100 mg/ngày.", "answer": ["• <b><code>EGFR</code> phổ biến (del19 / L858R):</b> Ưu tiên hàng đầu <b><code>Osimertinib</code> 80 mg uống 1 lần/ngày</b> (thế hệ 3, thấm não cực tốt; có thể phối hợp hóa trị FLAURA2). Thay thế: Erlotinib 150 mg / Gefitinib 250 mg / Afatinib 40 mg.", "• <b><code>EGFR exon 20 ins</code>:</b> <code>Amivantamab + Carboplatin/Pemetrexed</code> (PAPILLON).", "• <b><code>ALK</code> fusion:</b> <b><code>Alectinib</code> 600 mg × 2 lần/ngày</b> (uống cùng bữa ăn), <b><code>Brigatinib</code></b> (90 mg × 7 ngày → 180 mg/ngày), hoặc <b><code>Lorlatinib</code> 100 mg/ngày</b>."], "trap": "Erlotinib & Afatinib phải uống XA bữa ăn và tránh PPI; Alectinib uống CÙNG bữa ăn; Osimertinib theo dõi QTc, LVEF và viêm phổi mô kẽ (ILD)!", "source": "Sổ tay Ung thư phổi — Bảng 4.2 & 6.1"}, {"id": "LC-07", "deck": "lung_cancer", "tag": "NSCLC GĐ IV • Không đột biến", "badge": "Bẫy Biểu mô vảy", "difficulty": "Trung bình", "question": "Phác đồ chuẩn NSCLC GĐ IV KHÔNG đột biến dẫn đường (PD-L1 ≥ 50% vs < 50%)? Hai thuốc nào CHỐNG CHỈ ĐỊNH / KHÔNG DÙNG ở Ung thư biểu mô vảy?", "hint": "PD-L1 ≥ 50%: đơn trị Pembro/Atezo; < 50%: KEYNOTE-189 (không vảy) vs KEYNOTE-407 (vảy); Vảy KHÔNG dùng Pemetrexed và Bevacizumab!", "answer": ["• <b><code>PD-L1 ≥ 50%</code>:</b> Đơn trị miễn dịch (<code>Pembrolizumab 200 mg</code> / <code>Atezolizumab 1.200 mg</code> mỗi 3 tuần) hoặc phối hợp hóa trị nếu gánh nặng u lớn.", "• <b>Không vảy (KEYNOTE-189):</b> <code>Pembrolizumab 200 mg + Carboplatin AUC 5 (hoặc Cisplatin 75 mg/m²) + Pemetrexed 500 mg/m²</code> × 4 chu kỳ (mỗi 21 ngày) → duy trì Pemetrexed + Pembro.", "• <b>Biểu mô vảy (KEYNOTE-407):</b> <code>Pembrolizumab 200 mg + Carboplatin AUC 6 + Paclitaxel 200 mg/m²</code> × 4 chu kỳ → duy trì Pembro.", "• <b>2 thuốc KHÔNG DÙNG ở biểu mô vảy:</b> <b><code>Pemetrexed</code></b> (kém hiệu quả) và <b><code>Bevacizumab</code></b> (nguy cơ <b>ho ra máu sét đánh</b>!)."], "trap": "Kê Bevacizumab cho ung thư biểu mô vảy trung tâm có thể gây ho ra máu ồ ạt tử vong!", "source": "Sổ tay Ung thư phổi — Bảng 4.3 & 6.2"}, {"id": "LC-08", "deck": "lung_cancer", "tag": "SCLC • Khu trú & Lan tràn", "badge": "ADRIATIC / IMpower133", "difficulty": "Cao", "question": "Nêu phác đồ & liều chuẩn điều trị Ung thư phổi tế bào nhỏ (SCLC) Giai đoạn khu trú (LS-SCLC) và Giai đoạn lan tràn (ES-SCLC) cập nhật 2024–2025?", "hint": "LS: Cisplatin 75 / Carbo AUC 5 + Etoposide 100 N1–3 + xạ sớm → củng cố Durvalumab 1500 mg (ADRIATIC); ES: Carbo/Cis + Etoposide + Atezo/Durva × 4 → duy trì.", "answer": ["• <b>LS-SCLC (Khu trú):</b> <b>Hóa – Xạ trị đồng thời sớm</b> (<code>Cisplatin 75 mg/m²</code> hoặc <code>Carboplatin AUC 5</code> N1 + <code>Etoposide 100 mg/m²</code> N1–3, chu kỳ 21 ngày × 4 chu kỳ + xạ ngực từ CK 1–2) → <b>Củng cố miễn dịch <code>Durvalumab 1.500 mg</code> mỗi 4 tuần</b> (ADRIATIC 2024–2025) ± xạ trị dự phòng não (PCI).", "• <b>ES-SCLC (Lan tràn):</b> <code>Carboplatin AUC 5</code> (hoặc Cisplatin) N1 + <code>Etoposide 100 mg/m²</code> N1–3 + <b><code>Atezolizumab 1.200 mg</code></b> (IMpower133) hoặc <b><code>Durvalumab 1.500 mg</code></b> (CASPIAN) × 4 chu kỳ → duy trì miễn dịch.", "• <b>Bước 2 tái phát:</b> Nhạy (> 3–6th) tái dùng Platinum+Etoposide; Kháng: <code>Topotecan</code>, <code>Lurbinectedin</code>, hoặc <code>Tarlatamab</code> (DLL3 BiTE)."], "trap": "SCLC tiến triển cực nhanh nhưng rất nhạy hóa trị bước 1 — cần khởi trị sớm ngay khi có GPB, không chờ đợi kéo dài!", "source": "Sổ tay Ung thư phổi — Bảng 4.4 & 6.3"}, {"id": "LC-09", "deck": "lung_cancer", "tag": "Đồng mắc Lao + K phổi", "badge": "Bẫy SỐNG CÒN!", "difficulty": "Cao", "question": "Tại sao Rifampicin gây nguy hiểm lớn khi bệnh nhân đồng mắc Lao phổi + Ung thư phổi dùng TKI (Osimertinib, Erlotinib, Alectinib...) hoặc Hóa trị? Hướng xử trí chuẩn?", "hint": "Cảm ứng CYP3A4 cực mạnh → giảm 50–85% nồng độ TKI/hóa trị/Aprepitant/Dexa → thất bại điều trị K! Đổi sang Rifabutin hoặc phác đồ không Rifamycin.", "answer": ["• <b>Nguy cơ:</b> <b><code>Rifampicin</code> cảm ứng cực mạnh CYP3A4</b> → làm giảm <b>50–85% nồng độ</b> của <code>Osimertinib, Erlotinib, Gefitinib, Afatinib, Alectinib, Lorlatinib</code>, <code>Paclitaxel, Etoposide</code>, và cả thuốc chống nôn (<code>Aprepitant, Dexamethasone</code>) → <b>thất bại điều trị ung thư!</b>", "• <b>Xử trí chuẩn:</b> <b>TUYỆT ĐỐI KHÔNG tự ý ngừng điều trị lao!</b> Hội chẩn Lao – Ung bướu để <b>thay <code>Rifampicin</code> bằng <code>Rifabutin</code></b> (cảm ứng CYP yếu hơn nhiều) hoặc chuyển sang <b>phác đồ lao không chứa Rifamycin</b> theo QĐ 162."], "trap": "Rà soát thuốc lao đang dùng trước khi kê TKI/hóa trị là việc bắt buộc số 1 trên ca đồng mắc!", "source": "Sổ tay Ung thư phổi — Bảng 5.1"}, {"id": "LC-10", "deck": "lung_cancer", "tag": "Đồng mắc Lao + Miễn dịch (ICI)", "badge": "Bẫy TB-IRIS vs irAE", "difficulty": "Cao", "question": "Khi dùng Liệu pháp miễn dịch (anti-PD-1/PD-L1) trên bệnh nhân đồng mắc Lao phổi, 2 biến chứng hô hấp nào dễ chồng lấp và nguyên tắc bắt buộc trước khi dùng Corticoid liều cao là gì?", "hint": "Tái hoạt lao / TB-IRIS vs Viêm phổi miễn dịch (irAE pneumonitis); BẮT BUỘC loại trừ lao kháng thuốc/nhiễm trùng (AFB/Xpert/cấy/BAL) trước khi đánh steroid liều cao!", "answer": ["• <b>2 biến chứng chồng lấp:</b> (1) <b>Tái hoạt lao / phản ứng viêm nghịch lý (TB-IRIS)</b>; (2) <b>Viêm phổi mô kẽ do thuốc miễn dịch (irAE pneumonitis)</b>.", "• <b>Nguyên tắc quản lý:</b> Đảm bảo phác đồ lao ổn định ít nhất 2–4 tuần; khi xuất hiện tổn thương phổi mới, <b>BẮT BUỘC loại trừ lao kháng thuốc & nhiễm trùng</b> (soi/cấy đàm, Xpert, BAL) <b>trước khi đánh Corticoid liều cao</b> (Prednisolone 1 mg/kg hoặc Methylprednisolone 1–2 mg/kg TM) điều trị irAE!"], "trap": "Đánh Corticoid liều cao nhầm trên ca lao tiến triển/lao kháng thuốc sẽ làm lao bùng phát dữ dội!", "source": "Sổ tay Ung thư phổi — Bảng 5.1 & 6.4"}, {"id": "LC-11", "deck": "lung_cancer", "tag": "Thuốc hỗ trợ • Pemetrexed", "badge": "Bắt buộc 3 thuốc", "difficulty": "Trung bình", "question": "Nêu đủ 3 thuốc hỗ trợ BẮT BUỘC phải dùng kèm khi truyền hóa trị Pemetrexed (liều và thời điểm) để phòng suy tủy nặng và ban da?", "hint": "Acid folic 400–1000 mcg/ngày (-7 ngày đến +21 ngày), Vitamin B12 1000 mcg TB (trước 1 tuần, nhắc mỗi 9 tuần), Dexamethasone 4 mg × 2 (trước–trong–sau ngày truyền).", "answer": ["1. <b><code>Acid folic</code> 400–1.000 mcg/ngày (uống):</b> Bắt đầu từ <b>7 ngày trước</b> chu kỳ 1 đến <b>21 ngày sau</b> liều cuối.", "2. <b><code>Vitamin B12</code> 1.000 mcg (tiêm bắp):</b> Tiêm trước chu kỳ 1 ít nhất 1 tuần, nhắc lại mỗi <b>9 tuần</b> (mỗi 3 chu kỳ).", "3. <b><code>Dexamethasone</code> 4 mg × 2 lần/ngày (uống):</b> Dùng 3 ngày liên tiếp (ngày trước, ngày truyền, ngày sau truyền)."], "trap": "Quên bổ sung Acid folic & Vitamin B12 trước Pemetrexed có thể gây giảm toàn thể huyết cầu nặng đe dọa tính mạng!", "source": "Sổ tay Ung thư phổi — Bảng 6.4"}, {"id": "LC-12", "deck": "lung_cancer", "tag": "Thuốc hỗ trợ • Paclitaxel & Cisplatin", "badge": "Tiền mê & Bù dịch", "difficulty": "Trung bình", "question": "Phác đồ tiền mê chống phản vệ trước truyền Paclitaxel gồm 3 thuốc nào? Và biện pháp bảo vệ thận bắt buộc khi truyền Cisplatin (đặc biệt trên BN đang dùng thuốc lao)?", "hint": "Paclitaxel: Dexa 10–20mg + kháng H1 + kháng H2 trước 30–60p; Cisplatin: NaCl 0,9% 1–2L + KCl/MgSO4, nước tiểu ≥100 mL/h, tránh Aminoglycoside!", "answer": ["• <b>Tiền mê <code>Paclitaxel</code> (trước truyền 30–60 phút):</b> <code>Dexamethasone 10–20 mg</code> TM + <b>kháng H1</b> (<code>Diphenhydramine 25–50 mg</code> TM) + <b>kháng H2</b> (<code>Famotidine 20 mg</code> TM).", "• <b>Bảo vệ thận khi truyền <code>Cisplatin</code>:</b> Truyền <b><code>NaCl 0,9%</code> 1–2 lít</b> trước và sau truyền + bổ sung <b><code>KCl</code> và <code>MgSO₄</code></b>; giữ nước tiểu ≥ <b>100 mL/giờ</b>; kiểm tra Creatinin/eGFR mỗi chu kỳ.", "• <b>Lưu ý đồng mắc lao:</b> <b>Tránh dùng chung Cisplatin với Aminoglycoside</b> (<code>Streptomycin, Amikacin</code>) vì cộng hưởng độc thận & độc tai cực nặng!"], "trap": "Paclitaxel + Isoniazid cũng cộng hưởng gây độc thần kinh ngoại biên → nhớ bổ sung Vitamin B6!", "source": "Sổ tay Ung thư phổi — Bảng 5.1 & 6.4"}, {"id": "LC-13", "deck": "lung_cancer", "tag": "Thuốc hỗ trợ • Chống nôn & G-CSF", "badge": "NCCN Supportive", "difficulty": "Trung bình", "question": "Phác đồ chống nôn chuẩn NCCN cho hóa trị nguy cơ nôn cao (Cisplatin / Carboplatin AUC ≥ 4) và liều dự phòng giảm bạch cầu hạt (G-CSF)?", "hint": "Bộ 3–4 thuốc: Aprepitant + Ondansetron/Palonosetron + Dexamethasone ± Olanzapine; G-CSF: Filgrastim 5 mcg/kg/ngày hoặc Pegfilgrastim 6 mg.", "answer": ["• <b>Chống nôn nguy cơ cao (Cisplatin, Carboplatin AUC ≥ 4):</b> Bộ 3–4 thuốc: <b><code>Aprepitant</code></b> (125 mg N1 → 80 mg N2–3) + <b><code>Ondansetron / Palonosetron</code></b> + <b><code>Dexamethasone</code></b> (12 mg N1 → 8 mg N2–4) ± <b><code>Olanzapine</code> 5 mg</b> buổi tối.", "• <b>Dự phòng giảm BC hạt (G-CSF):</b> <b><code>Filgrastim</code> 5 mcg/kg/ngày</b> TDD (sau hóa trị 24–72h đến khi ANC hồi phục) hoặc <b><code>Pegfilgrastim</code> 6 mg</b> TDD 1 mũi duy nhất sau 24h."], "trap": "Rifampicin làm giảm mạnh tác dụng của cả Aprepitant và Dexamethasone chống nôn!", "source": "Sổ tay Ung thư phổi — Bảng 6.4"}, {"id": "LC-14", "deck": "lung_cancer", "tag": "Thuốc hỗ trợ • Độc tính TKI", "badge": "Thực hành lâm sàng", "difficulty": "Cơ bản", "question": "Xử trí hai tác dụng phụ phổ biến nhất của thuốc đích EGFR-TKI (Ban da dạng trứng cá & Tiêu chảy) và dấu hiệu báo động đỏ cần nhập viện ngay?", "hint": "Ban da: dưỡng ẩm + chống nắng + Doxycycline 100 mg + Hydrocortisone 1%; Tiêu chảy: Loperamide 4mg → 2mg; Báo động đỏ: ho tăng/khó thở mới (ILD).", "answer": ["• <b>Ban da dạng trứng cá:</b> Dưỡng ẩm không hương liệu, chống nắng; dự phòng/điều trị bằng <b><code>Doxycycline 100 mg/ngày</code></b> (uống) + <b><code>Hydrocortisone 1%</code></b> bôi.", "• <b>Tiêu chảy:</b> <b><code>Loperamide</code></b> (4 mg liều đầu, sau đó 2 mg sau mỗi lần đi lỏng, tối đa 16 mg/ngày) + bù nước điện giải.", "• <b>Dấu hiệu báo động đỏ:</b> <b>Ho tăng hoặc khó thở mới xuất hiện</b> → phải khám ngay để phân biệt <b>viêm phổi mô kẽ do TKI (ILD)</b> với lao tiến triển!"], "trap": "Viêm phổi mô kẽ do TKI (ILD) tuy hiếm (~1–3%) nhưng có thể tử vong nếu không phát hiện sớm và ngừng TKI!", "source": "Sổ tay Ung thư phổi — Bảng 6.4"}, {"id": "LC-15", "deck": "lung_cancer", "tag": "Đồng mắc Lao • Trình tự điều trị", "badge": "Lâm sàng thực tế", "question": "Trên ca Lao phổi đang điều trị nhưng đáp ứng kém và nghi đồng mắc Ung thư phổi, cần kiểm tra ngay những gì về mặt Lao song song với chẩn đoán Ung thư?", "hint": "Không tự ý ngưng thuốc lao; kiểm tra tuân thủ + làm lại AFB/Xpert/LPA/cấy KSĐ loại trừ lao kháng thuốc, nấm phổi (CPA) hoặc NTM.", "answer": ["1. <b>Không tự ý ngưng thuốc lao</b> nếu lao còn hoạt động.", "2. <b>Kiểm tra tuân thủ điều trị & liều mg/kg</b> (có uống đúng liều, xa bữa ăn, có nôn ói/kém hấp thu không).", "3. <b>Làm lại AFB + Xpert + LPA + Cấy MGIT/KSĐ</b> để loại trừ <b>lao kháng thuốc (MDR/kháng H)</b>, đồng thời tìm <b>nấm phổi mạn tính (CPA)</b> hoặc <b>NTM</b>.", "4. Nếu lao mới chẩn đoán AFB (+): khởi trị lao ổn định <b>2–4 tuần</b> rồi phối hợp điều trị ung thư."], "trap": "Đáp ứng kém với điều trị lao có 4 nhóm nguyên nhân lớn: (1) Không tuân thủ/sai liều; (2) Lao kháng thuốc; (3) Bệnh khác đồng mắc (K phổi, nấm, NTM, CAP); (4) Phản ứng nghịch lý.", "source": "Sổ tay Ung thư phổi — Chương 5"}, {"id": "LC-16", "deck": "lung_cancer", "tag": "Thang xử trí irAE • Độ 1–4", "badge": "Miễn dịch học", "difficulty": "Trung bình", "question": "Nguyên tắc xử trí độc tính miễn dịch (irAE — đặc biệt viêm phổi miễn dịch) theo các mức độ Độ 1, Độ 2 và Độ 3–4?", "hint": "Độ 1: theo dõi; Độ 2: tạm ngừng ICI + Prednisolone 1 mg/kg/ngày (4–6 tuần); Độ 3–4: ngừng vĩnh viễn + Methylprednisolone 1–2 mg/kg/ngày TM.", "answer": ["• <b>Độ 1 (không triệu chứng, chỉ thấy trên hình ảnh):</b> Theo dõi sát, có thể tạm hoãn ICI nếu cần.", "• <b>Độ 2 (có triệu chứng nhẹ–vừa):</b> <b>Tạm ngừng ICI</b> + <b><code>Prednisolone 1 mg/kg/ngày</code></b> uống (giảm liều từ từ trong <b>4–6 tuần</b>).", "• <b>Độ 3–4 (suy hô hấp nặng):</b> <b>Ngừng vĩnh viễn ICI</b> + <b><code>Methylprednisolone 1–2 mg/kg/ngày</code> TM</b> (nếu không đỡ sau 48h cân nhắc Infliximab / IVIG / MMF)."], "trap": "Luôn giảm liều Corticoid chậm trong 4–6 tuần để tránh bùng phát lại viêm phổi miễn dịch!", "source": "Sổ tay Ung thư phổi — Bảng 6.4"}, {"id": "LC-17", "deck": "lung_cancer", "tag": "Đột biến hiếm • NSCLC IV", "badge": "ESMO Pan-Asian 2024", "difficulty": "Cao", "question": "Nêu nhanh thuốc đích đặc hiệu cho 4 nhóm đột biến hiếm trong NSCLC di căn: RET fusion, MET exon 14 skipping, BRAF V600E, và KRAS G12C / HER2 (bước 2)?", "hint": "RET: Selpercatinib; MET: Capmatinib/Tepotinib; BRAF: Dabrafenib+Trametinib; KRAS G12C: Sotorasib; HER2: Trastuzumab deruxtecan (T-DXd).", "answer": ["• <b><code>RET</code> fusion:</b> <code>Selpercatinib</code> (160 mg × 2/ngày nếu ≥ 50 kg).", "• <b><code>MET exon 14 skipping</code>:</b> <code>Capmatinib</code> (400 mg × 2) hoặc <code>Tepotinib</code> (450 mg/ngày).", "• <b><code>BRAF V600E</code>:</b> <code>Dabrafenib 150 mg × 2 + Trametinib 2 mg/ngày</code>.", "• <b>Bước 2:</b> <code>KRAS G12C</code> → <b><code>Sotorasib</code> 960 mg/ngày</b> / <code>Adagrasib</code>; <code>HER2</code> → <b><code>Trastuzumab deruxtecan (T-DXd)</code> 5,4 mg/kg</b> mỗi 21 ngày (chú ý theo dõi ILD!)."], "trap": "KRAS G12C và HER2 bước 1 vẫn điều trị như nhóm không đột biến (Hóa – Miễn dịch), thuốc đích dùng từ bước 2!", "source": "Sổ tay Ung thư phổi — Bảng 4.2 & 6.1"}, {"id": "LC-18", "deck": "lung_cancer", "tag": "U thần kinh nội tiết • LCNEC & Carcinoid", "badge": "Phân biệt Ki-67", "difficulty": "Trung bình", "question": "Phân biệt LCNEC (u thần kinh nội tiết tế bào lớn) và U Carcinoid phổi về độ ác tính, chỉ số Ki-67 và chiến lược điều trị chính?", "hint": "Cả hai đều dương tính dấu ấn TKNT (Syn/CgA/INSM1); Carcinoid Ki-67 < 20–30% (phẫu thuật là chính); LCNEC Ki-67 > 40–50% (ác tính cao kiểu SCLC).", "answer": ["• <b>U Carcinoid (điển hình / không điển hình):</b> Độ ác tính thấp–trung bình, <b><code>Ki-67 < 20–30%</code></b>, thường gặp người trẻ gây tắc phế quản/ho ra máu → <b>Phẫu thuật triệt căn là chính</b>; GĐ di căn dùng Somatostatin analog (<code>Octreotide/Lanreotide</code>) hoặc <code>Everolimus</code>.", "• <b>LCNEC:</b> Độ ác tính rất cao gần giống SCLC, <b><code>Ki-67 > 40–50%</code></b> → GĐ sớm phẫu thuật + hóa trị bổ trợ; GĐ tiến xa hóa trị phác đồ kiểu SCLC (<code>Platinum + Etoposide</code>) hoặc NSCLC."], "trap": "Đừng nhầm Carcinoid với SCLC chỉ vì thấy Synaptophysin/Chromogranin A dương tính — phải nhìn hình thái tế bào và chỉ số tăng sinh Ki-67!", "source": "Sổ tay Ung thư phổi — Bảng 2.1 & 4.4"}, {"id": "LC-19", "deck": "lung_cancer", "tag": "Checklist Thứ 3 • Thực chiến", "badge": "5 việc cần làm", "difficulty": "Cơ bản", "question": "Khi cầm tờ kết quả tế bào học chải rửa phế quản vào Thứ 3, đọc nhanh Checklist 5 việc bác sĩ lâm sàng cần kiểm tra ngay?", "hint": "1. Nhóm WHO 2024 + Cellblock/IHC; 2. Gen EGFR/ALK/ROS1/PD-L1; 3. Nếu âm tính nhưng CT nghi → sinh thiết + Xpert/KSĐ; 4. Bilan TNM 9; 5. Đổi Rifampicin.", "answer": ["1. <b>Đọc đúng nhóm WHO 2024:</b> Nếu Ác tính/Nghi ngờ → hỏi ngay GPB có đủ <b>Cellblock làm IHC</b> (TTF-1, p40, Syn/CgA) không.", "2. <b>Nếu là NSCLC:</b> Xin làm ngay <b>EGFR, ALK, ROS1, PD-L1</b> (± NGS); nếu thiếu mô → chuẩn bị core biopsy hoặc ctDNA máu.", "3. <b>Nếu Âm tính nhưng CT nghi cao:</b> Đề nghị <b>sinh thiết dưới CT / EBUS</b> + kiểm tra lại <b>Xpert/LPA/KSĐ</b> loại trừ lao kháng thuốc/nấm/NTM.", "4. <b>Hoàn thiện bilan TNM 9:</b> CT ngực–bụng có cản quang + <b>MRI sọ não</b>.", "5. <b>Rà soát thuốc lao:</b> Chủ động hội chẩn <b>đổi Rifampicin → Rifabutin</b> (hoặc phác đồ không Rifamycin) trước khi dùng TKI/hóa trị!"], "trap": "Chuẩn bị sẵn 5 câu hỏi này trước buổi giao ban/vấn đáp sẽ cho thấy tư duy lâm sàng cực kỳ sắc bén!", "source": "Sổ tay Ung thư phổi — Chương 5"}];
+
+const STORAGE_KEY = "ls_lao_flashcard_v1";
+
+// State
+let progress = loadProgress(); // { [cardId]: { status: 'mastered'|'review'|'weak', lastTimeSec: number, attempts: number } }
+let streak = 0;
+let currentDeck = "all";
+let currentFilter = "all";
+let timerDuration = 30; // seconds, 0 = infinite
+let timeLeft = 30;
+let timerInterval = null;
+let timerPaused = false;
+let cardStartTs = Date.now();
+let soundEnabled = true;
+let autoFlip = false;
+let isFlipped = false;
+
+let queue = [];
+let currentIndex = 0;
+
+// Exam simulation state
+let examMode = false;
+let examResults = []; // { card, grade, timeSec }
+
+// Audio context (lazy)
+let audioCtx = null;
+function playTone(freq = 660, dur = 0.12, vol = 0.08) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch (e) {}
+}
+
+function getDeckInfo(deckId) {
+  return DECKS.find(d => d.id === deckId) || { name: "Tất cả", short: "Tất cả", icon: "📚" };
+}
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Render Deck Bar
+function renderDeckBar() {
+  const bar = document.getElementById("deckBar");
+  const totalCount = ALL_CARDS.length;
+  let html = `<button class="deck-pill ${currentDeck === 'all' ? 'active' : ''}" data-deck="all">📚 Tất cả <span class="deck-count">${totalCount}</span></button>`;
+  for (const d of DECKS) {
+    const cnt = ALL_CARDS.filter(c => c.deck === d.id).length;
+    const masteredCnt = ALL_CARDS.filter(c => c.deck === d.id && progress[c.id]?.status === "mastered").length;
+    html += `<button class="deck-pill ${currentDeck === d.id ? 'active' : ''}" data-deck="${d.id}" title="${d.desc}">${d.icon} ${d.short} <span class="deck-count">${masteredCnt}/${cnt}</span></button>`;
+  }
+  bar.innerHTML = html;
+  bar.querySelectorAll(".deck-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (examMode) exitExamMode();
+      currentDeck = btn.dataset.deck;
+      renderDeckBar();
+      buildQueue(false);
+    });
+  });
+}
+
+// Update Stats
+function updateStats() {
+  let mastered = 0, need = 0, timeSum = 0, timeCnt = 0;
+  for (const c of ALL_CARDS) {
+    const p = progress[c.id];
+    if (!p) continue;
+    if (p.status === "mastered") mastered++;
+    if (p.status === "weak" || p.status === "review") need++;
+    if (typeof p.lastTimeSec === "number") {
+      timeSum += p.lastTimeSec;
+      timeCnt++;
+    }
+  }
+  document.getElementById("statMastered").textContent = `${mastered} / ${ALL_CARDS.length}`;
+  document.getElementById("statNeedReview").textContent = `${need}`;
+  document.getElementById("statAvgTime").textContent = timeCnt ? `${(timeSum / timeCnt).toFixed(1)}s` : "—";
+  document.getElementById("statStreak").textContent = `${streak} 🔥`;
+  renderDeckBar();
+}
+
+// Build Queue
+function buildQueue(doShuffle = false) {
+  let pool = currentDeck === "all" ? ALL_CARDS.slice() : ALL_CARDS.filter(c => c.deck === currentDeck);
+  if (currentFilter === "need") {
+    pool = pool.filter(c => progress[c.id]?.status === "weak" || progress[c.id]?.status === "review");
+  } else if (currentFilter === "unseen") {
+    pool = pool.filter(c => !progress[c.id]);
+  } else if (currentFilter === "mastered") {
+    pool = pool.filter(c => progress[c.id]?.status === "mastered");
+  }
+  queue = doShuffle ? shuffleArray(pool) : pool;
+  currentIndex = 0;
+  renderCurrentCard();
+}
+
+// Timer Control
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function startTimer() {
+  stopTimer();
+  timerPaused = false;
+  document.getElementById("btnPauseTimer").textContent = "⏸";
+  document.getElementById("timeoutAlert").classList.remove("show");
+  const widget = document.getElementById("timerWidget");
+  widget.classList.remove("warn", "danger");
+
+  cardStartTs = Date.now();
+  if (timerDuration === 0) {
+    document.getElementById("timerDigits").textContent = "∞";
+    document.getElementById("timerBarFill").style.width = "100%";
+    return;
+  }
+  timeLeft = timerDuration;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    if (timerPaused || isFlipped) return;
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft > 0 && timeLeft <= 3) {
+      playTone(520, 0.08, 0.05);
+    }
+    if (timeLeft <= 0) {
+      stopTimer();
+      playTone(880, 0.25, 0.1);
+      setTimeout(() => playTone(660, 0.25, 0.09), 180);
+      document.getElementById("timeoutAlert").classList.add("show");
+      if (autoFlip && !isFlipped) {
+        flipCard();
+      }
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const widget = document.getElementById("timerWidget");
+  const digits = document.getElementById("timerDigits");
+  const bar = document.getElementById("timerBarFill");
+  digits.textContent = `${Math.max(0, timeLeft)}s`;
+  const pct = timerDuration > 0 ? Math.max(0, (timeLeft / timerDuration) * 100) : 100;
+  bar.style.width = `${pct}%`;
+  widget.classList.remove("warn", "danger");
+  if (timeLeft <= 5) {
+    widget.classList.add("danger");
+  } else if (timeLeft <= 10) {
+    widget.classList.add("warn");
+  }
+}
+
+function diffChipHtml(diff) {
+  if (diff === "Cơ bản") return `<span class="chip chip-diff-cb">Cơ bản</span>`;
+  if (diff === "Trung bình") return `<span class="chip chip-diff-tb">Trung bình</span>`;
+  return `<span class="chip chip-diff-cao">Nâng cao</span>`;
+}
+
+// Render Card
+function renderCurrentCard() {
+  stopTimer();
+  const flipScene = document.getElementById("flipScene");
+  const summaryCard = document.getElementById("summaryCard");
+  const sessionMeta = document.getElementById("sessionMeta");
+  const navBar = document.getElementById("navBar");
+
+  if (!queue.length || currentIndex >= queue.length) {
+    flipScene.style.display = "none";
+    sessionMeta.style.display = "none";
+    navBar.style.display = "none";
+    showSummary();
+    return;
+  }
+
+  flipScene.style.display = "block";
+  sessionMeta.style.display = "flex";
+  navBar.style.display = "flex";
+  summaryCard.classList.remove("show");
+
+  const card = queue[currentIndex];
+  const deck = getDeckInfo(card.deck);
+
+  isFlipped = false;
+  document.getElementById("flipCard").classList.remove("is-flipped");
+  document.getElementById("btnFlipBack").style.display = "none";
+  document.getElementById("hintBox").classList.remove("show");
+  document.getElementById("hintBox").textContent = "💡 Gợi ý: " + card.hint;
+
+  // Reset scratchpad
+  const scratchInput = document.getElementById("scratchInput");
+  scratchInput.value = "";
+  document.getElementById("userRecallEcho").classList.remove("show");
+
+  // Progress
+  document.getElementById("cardCounter").textContent = `Thẻ ${currentIndex + 1} / ${queue.length}`;
+  document.getElementById("progressFill").style.width = `${((currentIndex + 1) / queue.length) * 100}%`;
+
+  // Chips
+  const chipsHtml = `
+    <span class="chip chip-deck">${deck.icon} ${deck.short}</span>
+    <span class="chip chip-tag">${card.tag}</span>
+    ${card.badge ? `<span class="chip chip-badge">${card.badge}</span>` : ""}
+    ${diffChipHtml(card.difficulty)}
+  `;
+  document.getElementById("frontMetaLeft").innerHTML = chipsHtml;
+  document.getElementById("backMetaLeft").innerHTML = chipsHtml;
+  document.getElementById("frontCardId").textContent = card.id;
+  document.getElementById("backCardId").textContent = card.id;
+
+  // Question & Answer
+  document.getElementById("questionText").textContent = card.question;
+  document.getElementById("answerList").innerHTML = card.answer.map(line => `<li>${line}</li>`).join("");
+  document.getElementById("trapText").textContent = card.trap;
+  document.getElementById("sourceLine").textContent = "Nguồn: " + card.source;
+
+  startTimer();
+}
+
+function flipCard() {
+  if (!queue.length || currentIndex >= queue.length) return;
+  isFlipped = !isFlipped;
+  const el = document.getElementById("flipCard");
+  if (isFlipped) {
+    el.classList.add("is-flipped");
+    document.getElementById("btnFlipBack").style.display = "inline-flex";
+    const elapsed = Math.max(1, Math.round((Date.now() - cardStartTs) / 1000));
+    document.getElementById("responseTimeTag").textContent = `⏱ Phản xạ: ${elapsed}s`;
+    const userTxt = document.getElementById("scratchInput").value.trim();
+    if (userTxt) {
+      document.getElementById("userRecallText").textContent = userTxt;
+      document.getElementById("userRecallEcho").classList.add("show");
+    } else {
+      document.getElementById("userRecallEcho").classList.remove("show");
+    }
+  } else {
+    el.classList.remove("is-flipped");
+    document.getElementById("btnFlipBack").style.display = "none";
+  }
+}
+
+function gradeCurrentCard(grade) {
+  if (!queue.length || currentIndex >= queue.length) return;
+  const card = queue[currentIndex];
+  const elapsed = Math.max(1, Math.round((Date.now() - cardStartTs) / 1000));
+
+  const prev = progress[card.id] || { attempts: 0 };
+  progress[card.id] = {
+    status: grade,
+    lastTimeSec: elapsed,
+    attempts: (prev.attempts || 0) + 1
+  };
+  saveProgress();
+
+  if (grade === "mastered") {
+    streak++;
+    playTone(784, 0.1, 0.05);
+  } else {
+    streak = 0;
+  }
+
+  if (examMode) {
+    examResults.push({ card, grade, timeSec: elapsed });
+  } else if (grade === "weak") {
+    // Re-insert weak card 3 positions ahead so the user drills it again!
+    const insertPos = Math.min(queue.length, currentIndex + 4);
+    queue.splice(insertPos, 0, card);
+  }
+
+  updateStats();
+  currentIndex++;
+  renderCurrentCard();
+}
+
+function showSummary() {
+  const sc = document.getElementById("summaryCard");
+  sc.classList.add("show");
+  const missedList = document.getElementById("missedList");
+  const btnDrillMissed = document.getElementById("btnDrillMissed");
+
+  if (!queue.length) {
+    document.getElementById("summaryEmoji").textContent = "✨";
+    document.getElementById("summaryTitle").textContent = "Không có thẻ nào trong bộ lọc này!";
+    document.getElementById("summaryScore").textContent = "0 thẻ";
+    document.getElementById("summaryDesc").textContent = "Hãy chuyển bộ lọc sang 'Tất cả thẻ' hoặc chọn chuyên đề khác để tiếp tục luyện phản xạ.";
+    missedList.innerHTML = "";
+    btnDrillMissed.style.display = "none";
+    return;
+  }
+
+  if (examMode) {
+    const correct = examResults.filter(r => r.grade === "mastered").length;
+    const avgSec = examResults.length ? (examResults.reduce((s, r) => s + r.timeSec, 0) / examResults.length).toFixed(1) : 0;
+    const missed = examResults.filter(r => r.grade !== "mastered");
+    document.getElementById("summaryEmoji").textContent = correct >= 8 ? "🏆" : (correct >= 5 ? "👏" : "💪");
+    document.getElementById("summaryTitle").textContent = "Kết quả Thi thử Vấn đáp";
+    document.getElementById("summaryScore").textContent = `${correct} / ${examResults.length} câu trúng`;
+    document.getElementById("summaryDesc").textContent = `Thời gian phản xạ trung bình: ${avgSec} giây/câu. ${correct >= 8 ? "Phản xạ rất sắc bén — sẵn sàng vào phòng thi!" : "Nên bấm luyện lại ngay các câu chưa vững bên dưới."}`;
+
+    if (missed.length) {
+      missedList.innerHTML = missed.map(m => `<div class="missed-item"><strong>[${m.card.id}] ${m.card.tag}:</strong> ${m.card.question}</div>`).join("");
+      btnDrillMissed.style.display = "inline-flex";
+      btnDrillMissed.onclick = () => {
+        const missedCards = missed.map(m => m.card);
+        exitExamMode(false);
+        queue = missedCards;
+        currentIndex = 0;
+        renderCurrentCard();
+      };
+    } else {
+      missedList.innerHTML = "";
+      btnDrillMissed.style.display = "none";
+    }
+  } else {
+    document.getElementById("summaryEmoji").textContent = "🎉";
+    document.getElementById("summaryTitle").textContent = "Bạn đã đi hết bộ thẻ này!";
+    document.getElementById("summaryScore").textContent = `${queue.length} thẻ`;
+    document.getElementById("summaryDesc").textContent = "Bạn có thể lọc riêng nhóm 'Cần ôn lại' hoặc bật 'Thi thử 10 câu' để kiểm tra phản xạ áp lực thời gian.";
+    missedList.innerHTML = "";
+    btnDrillMissed.style.display = "none";
+  }
+}
+
+function startExamMode() {
+  examMode = true;
+  examResults = [];
+  if (timerDuration === 0) {
+    timerDuration = 30;
+    document.querySelectorAll("[data-sec]").forEach(b => b.classList.toggle("active", Number(b.dataset.sec) === 30));
+  }
+  const pool = currentDeck === "all" ? ALL_CARDS : ALL_CARDS.filter(c => c.deck === currentDeck);
+  queue = shuffleArray(pool).slice(0, Math.min(10, pool.length));
+  currentIndex = 0;
+  document.getElementById("examBanner").classList.add("show");
+  renderCurrentCard();
+}
+
+function exitExamMode(rebuild = true) {
+  examMode = false;
+  examResults = [];
+  document.getElementById("examBanner").classList.remove("show");
+  if (rebuild) buildQueue(false);
+}
+
+// Browse Modal
+function openBrowseModal() {
+  document.getElementById("browseModal").classList.add("show");
+  document.getElementById("browseSearch").value = "";
+  renderBrowseList("");
+  setTimeout(() => document.getElementById("browseSearch").focus(), 60);
+}
+function renderBrowseList(query) {
+  const q = query.trim().toLowerCase();
+  const filtered = ALL_CARDS.filter(c => {
+    if (!q) return true;
+    return (
+      c.question.toLowerCase().includes(q) ||
+      c.tag.toLowerCase().includes(q) ||
+      c.id.toLowerCase().includes(q) ||
+      c.answer.join(" ").toLowerCase().includes(q) ||
+      c.trap.toLowerCase().includes(q)
+    );
+  });
+  document.getElementById("browseCount").textContent = filtered.length;
+  const list = document.getElementById("browseList");
+  list.innerHTML = filtered.map(c => {
+    const st = progress[c.id]?.status || "new";
+    const dotCls = st === "mastered" ? "dot-master" : st === "weak" ? "dot-weak" : st === "review" ? "dot-review" : "dot-new";
+    return `
+      <div class="browse-row" data-cid="${c.id}">
+        <div class="status-dot ${dotCls}"></div>
+        <div style="flex:1;">
+          <div style="font-size:11.5px; color:var(--ink-muted); font-weight:700; margin-bottom:2px;">${c.id} • ${c.tag} ${c.badge ? `• ${c.badge}` : ""}</div>
+          <div style="font-size:13.5px; font-weight:600; color:var(--navy);">${c.question}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+  list.querySelectorAll(".browse-row").forEach(row => {
+    row.addEventListener("click", () => {
+      const cid = row.dataset.cid;
+      if (examMode) exitExamMode(false);
+      currentDeck = "all";
+      currentFilter = "all";
+      document.getElementById("filterStatus").value = "all";
+      renderDeckBar();
+      queue = ALL_CARDS.slice();
+      currentIndex = Math.max(0, queue.findIndex(x => x.id === cid));
+      document.getElementById("browseModal").classList.remove("show");
+      renderCurrentCard();
+    });
+  });
+}
+
+// Event Listeners
+document.querySelectorAll("[data-sec]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    timerDuration = Number(btn.dataset.sec);
+    document.querySelectorAll("[data-sec]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    if (!isFlipped) startTimer();
+  });
+});
+
+document.getElementById("filterStatus").addEventListener("change", (e) => {
+  if (examMode) exitExamMode(false);
+  currentFilter = e.target.value;
+  buildQueue(false);
+});
+
+document.getElementById("btnShuffle").addEventListener("click", () => {
+  if (examMode) exitExamMode(false);
+  buildQueue(true);
+});
+
+document.getElementById("chkAutoFlip").addEventListener("change", (e) => {
+  autoFlip = e.target.checked;
+});
+
+document.getElementById("btnSound").addEventListener("click", (e) => {
+  soundEnabled = !soundEnabled;
+  e.target.textContent = soundEnabled ? "🔊 Âm báo: Bật" : "🔇 Âm báo: Tắt";
+});
+
+document.getElementById("btnExamMode").addEventListener("click", startExamMode);
+document.getElementById("btnExitExam").addEventListener("click", () => exitExamMode(true));
+
+document.getElementById("btnPauseTimer").addEventListener("click", () => {
+  timerPaused = !timerPaused;
+  document.getElementById("btnPauseTimer").textContent = timerPaused ? "▶" : "⏸";
+});
+document.getElementById("btnResetTimer").addEventListener("click", () => {
+  if (!isFlipped) startTimer();
+});
+
+document.getElementById("btnFlip").addEventListener("click", flipCard);
+document.getElementById("btnFlipBack").addEventListener("click", flipCard);
+
+document.getElementById("btnHint").addEventListener("click", () => {
+  document.getElementById("hintBox").classList.toggle("show");
+});
+
+document.getElementById("btnToggleScratch").addEventListener("click", () => {
+  const inp = document.getElementById("scratchInput");
+  inp.classList.toggle("show");
+  if (inp.classList.contains("show")) inp.focus();
+});
+
+document.querySelectorAll(".grade-btn").forEach(btn => {
+  btn.addEventListener("click", () => gradeCurrentCard(btn.dataset.grade));
+});
+
+document.getElementById("btnPrev").addEventListener("click", () => {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderCurrentCard();
+  }
+});
+document.getElementById("btnNext").addEventListener("click", () => {
+  if (currentIndex < queue.length - 1) {
+    currentIndex++;
+    renderCurrentCard();
+  }
+});
+
+document.getElementById("btnRestartDeck").addEventListener("click", () => {
+  if (examMode) startExamMode();
+  else buildQueue(false);
+});
+
+document.getElementById("btnBrowse").addEventListener("click", openBrowseModal);
+document.getElementById("btnCloseBrowse").addEventListener("click", () => {
+  document.getElementById("browseModal").classList.remove("show");
+});
+document.getElementById("browseModal").addEventListener("click", (e) => {
+  if (e.target.id === "browseModal") e.target.classList.remove("show");
+});
+document.getElementById("browseSearch").addEventListener("input", (e) => {
+  renderBrowseList(e.target.value);
+});
+
+document.getElementById("btnResetProgress").addEventListener("click", () => {
+  if (confirm("Xóa toàn bộ tiến độ đã thuộc / cần ôn lại trên máy này?")) {
+    progress = {};
+    streak = 0;
+    saveProgress();
+    updateStats();
+    buildQueue(false);
+  }
+});
+
+// Keyboard shortcuts
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "textarea" || tag === "input" || tag === "select") return;
+  if (document.getElementById("browseModal").classList.contains("show")) {
+    if (e.key === "Escape") document.getElementById("browseModal").classList.remove("show");
+    return;
+  }
+  if (e.code === "Space") {
+    e.preventDefault();
+    flipCard();
+  } else if (e.key === "1" && isFlipped) {
+    gradeCurrentCard("weak");
+  } else if (e.key === "2" && isFlipped) {
+    gradeCurrentCard("review");
+  } else if (e.key === "3" && isFlipped) {
+    gradeCurrentCard("mastered");
+  } else if (e.key.toLowerCase() === "h" && !isFlipped) {
+    document.getElementById("hintBox").classList.toggle("show");
+  } else if (e.key.toLowerCase() === "p" && !isFlipped) {
+    timerPaused = !timerPaused;
+    document.getElementById("btnPauseTimer").textContent = timerPaused ? "▶" : "⏸";
+  } else if (e.key === "ArrowRight") {
+    if (currentIndex < queue.length - 1) { currentIndex++; renderCurrentCard(); }
+  } else if (e.key === "ArrowLeft") {
+    if (currentIndex > 0) { currentIndex--; renderCurrentCard(); }
+  }
+});
+
+// Init
+updateStats();
+buildQueue(false);
+</script>
+</body>
+</html>

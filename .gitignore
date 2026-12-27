@@ -1,0 +1,6 @@
+# Ignore everything in workspace except GitHub Pages docs/ and repo metadata
+/*
+!.gitignore
+!README.md
+!docs/
+!docs/**
